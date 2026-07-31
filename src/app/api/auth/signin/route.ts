@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createPureClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import {
   defaultLocale,
@@ -8,6 +8,7 @@ import {
 } from "@/lib/i18n";
 import { extractPlatformAdminRole } from "@/lib/auth/platform-admin";
 import { createSignInSchema } from "@/lib/validations/auth";
+import { DEMO_ACCOUNT } from "@/lib/demo-account";
 
 function resolveLocale(request: NextRequest, localeParam?: string): Locale {
   if (localeParam && isValidLocale(localeParam)) {
@@ -82,10 +83,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const isDemoAccount =
+      data.user?.email?.toLowerCase() === DEMO_ACCOUNT.email.toLowerCase();
+
+    if (isDemoAccount && data.user) {
+      const adminClient = await createPureClient();
+      const { error: resetError } = await adminClient.rpc(
+        "reset_demo_account",
+        { p_owner_id: data.user.id }
+      );
+
+      if (resetError) {
+        console.error("데모 계정 초기화 오류:", resetError);
+        await supabase.auth.signOut();
+
+        return NextResponse.json(
+          {
+            success: false,
+            error: t("auth.login.demoResetError", locale),
+          },
+          { status: 503 }
+        );
+      }
+    }
+
     // 로그인 성공
     return NextResponse.json({
       success: true,
-      message: t("auth.login.successDescription", locale),
+      message: isDemoAccount
+        ? t("auth.login.demoResetSuccess", locale)
+        : t("auth.login.successDescription", locale),
       data: {
         user: {
           id: data.user?.id,
@@ -104,7 +131,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("로그인 API 오류:", error);
+    const caughtError =
+      error instanceof Error ? error : new Error("Unknown sign-in error");
+    console.error("로그인 API 오류:", caughtError);
     const locale: Locale = defaultLocale;
     return NextResponse.json(
       {

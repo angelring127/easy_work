@@ -16,6 +16,29 @@ test.describe('Login Flow', () => {
     await expect(loginPage.submitButton).toBeVisible();
   });
 
+  test('should keep the public login credentials empty', async () => {
+    await expect(loginPage.emailInput).toHaveValue('');
+    await expect(loginPage.passwordInput).toHaveValue('');
+    await expect(loginPage.page.getByTestId('demo-account-note')).toHaveCount(0);
+  });
+
+  test('should pre-fill the public demo account only on the sample page', async ({ page }) => {
+    await loginPage.goto('en', 'sample');
+
+    await expect(page).toHaveURL(/\/en\/sample$/);
+    await expect(loginPage.emailInput).toHaveValue('demo@easywork.narulabs.ca');
+    await expect(loginPage.passwordInput).toHaveValue('EasyworkDemo2026!');
+    await expect(loginPage.page.getByTestId('demo-account-note')).toBeVisible();
+  });
+
+  test('should open the demo dashboard with the pre-filled account', async ({ page }) => {
+    await loginPage.goto('en', 'sample');
+    await loginPage.submitButton.click();
+    await loginPage.waitForDashboard();
+
+    await expect(page).toHaveURL(/\/en\/dashboard/);
+  });
+
   test('should login successfully with valid credentials', async ({ page }) => {
     const email = process.env.TEST_MASTER_EMAIL || 'test-master@workeasy.test';
     const password = process.env.TEST_MASTER_PASSWORD || 'TestPassword123!';

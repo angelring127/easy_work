@@ -471,6 +471,10 @@ export interface Database {
       };
     };
     Functions: {
+      reset_demo_account: {
+        Args: { p_owner_id: string };
+        Returns: string;
+      };
       create_default_store_settings: {
         Args: { store_uuid: string };
         Returns: string;
@@ -654,8 +658,8 @@ export interface StoreAuditLog {
   user_id: string;
   action: "CREATE" | "UPDATE" | "DELETE" | "ARCHIVE";
   table_name: "stores" | "store_settings";
-  old_values?: any;
-  new_values?: any;
+  old_values?: Json;
+  new_values?: Json;
   ip_address?: string;
   user_agent?: string;
   created_at: string;

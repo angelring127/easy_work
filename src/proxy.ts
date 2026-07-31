@@ -85,6 +85,7 @@ export async function proxy(request: NextRequest) {
   const publicPaths = [
     "/",
     "/login",
+    "/sample",
     "/signup",
     "/admin/login",
     "/auth",

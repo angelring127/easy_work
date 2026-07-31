@@ -1,0 +1,2 @@
+-- The remote corrective migration re-applied the finalized demo reset function.
+-- Fresh databases already receive that corrected definition in 20260724054856.

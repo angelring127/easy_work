@@ -13,13 +13,13 @@ export class LoginPage {
     this.emailInput = page.locator('input[name="email"], input[type="email"]');
     this.passwordInput = page.locator('input[name="password"], input[type="password"]');
     this.submitButton = page.locator('button[type="submit"]');
-    this.errorMessage = page.locator('[role="alert"], .error, .text-red-500, .text-destructive');
+    this.errorMessage = page.locator('li[data-state="open"]');
     this.signupLink = page.locator('a[href*="signup"]');
   }
 
-  async goto(locale: string = 'en') {
-    await this.page.goto(`/${locale}/login`);
-    await this.page.waitForLoadState('networkidle');
+  async goto(locale: string = 'en', route: 'login' | 'sample' = 'login') {
+    await this.page.goto(`/${locale}/${route}`);
+    await this.emailInput.waitFor({ state: 'visible' });
   }
 
   async login(email: string, password: string) {

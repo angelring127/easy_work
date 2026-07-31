@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
+import { DEMO_ACCOUNT } from "@/lib/demo-account";
 import { cn } from "@/lib/utils";
 
 import {
@@ -30,6 +31,7 @@ import {
 } from "@/lib/validations/auth";
 
 interface SignInFormProps {
+  readonly prefillDemoAccount?: boolean;
   onSuccess?: (
     data: AuthApiResponse
   ) => boolean | void | Promise<boolean | void>;
@@ -45,7 +47,7 @@ interface SignInFormProps {
 // 로그인 API 호출 함수
 async function signInUser(
   data: SignInFormData,
-  locale: string
+  locale: Locale
 ): Promise<AuthApiResponse> {
   const response = await fetch("/api/auth/signin", {
     method: "POST",
@@ -62,7 +64,7 @@ async function signInUser(
 
   if (!response.ok) {
     throw new Error(
-      result.error || t("auth.login.errorDescription", locale as any)
+      result.error || t("auth.login.errorDescription", locale)
     );
   }
 
@@ -70,6 +72,7 @@ async function signInUser(
 }
 
 export function SignInForm({
+  prefillDemoAccount = false,
   onSuccess,
   onError,
   formClassName,
@@ -88,10 +91,9 @@ export function SignInForm({
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: prefillDemoAccount
+      ? DEMO_ACCOUNT
+      : { email: "", password: "" },
   });
 
   const signInMutation = useMutation({

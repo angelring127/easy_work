@@ -300,6 +300,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // 로그인/회원가입 페이지에서 온 경우에도 대시보드로 리다이렉트
         else if (
           currentPath.includes("/login") ||
+          currentPath.includes("/sample") ||
           currentPath.includes("/signup")
         ) {
           // 초대 토큰 처리 중이면 리다이렉트 차단

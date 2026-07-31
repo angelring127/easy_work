@@ -3,6 +3,9 @@ import * as dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.test' });
 
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const appPort = new URL(appUrl).port || '3000';
+
 export default defineConfig({
   testDir: './e2e/specs',
   fullyParallel: true,
@@ -14,7 +17,7 @@ export default defineConfig({
     ['list']
   ],
   use: {
-    baseURL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    baseURL: appUrl,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -25,10 +28,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  webServer: process.env.SKIP_PLAYWRIGHT_WEBSERVER
+    ? undefined
+    : {
+        command: `npm run dev -- --port ${appPort}`,
+        url: appUrl,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120 * 1000,
+      },
 });

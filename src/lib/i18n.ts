@@ -177,6 +177,13 @@ const translations = {
     "auth.login.loginCard": "로그인",
     "auth.login.description":
       "이메일과 비밀번호를 입력하여 Workeasy에 로그인하세요.",
+    "auth.login.demoTitle": "바로 체험할 수 있어요",
+    "auth.login.demoDescription":
+      "공개 데모 계정이 미리 입력되어 있습니다. 로그인할 때마다 매장, 직원, 스케줄이 초기 상태로 복원됩니다.",
+    "auth.login.demoResetSuccess":
+      "데모 데이터가 초기 상태로 복원되었습니다.",
+    "auth.login.demoResetError":
+      "데모 데이터를 준비하지 못했습니다. 잠시 후 다시 시도해주세요.",
     "auth.login.forgotPassword": "비밀번호를 잊으셨나요?",
     "auth.login.sessionExpired": "세션이 만료되었습니다. 다시 로그인해주세요.",
     "auth.login.email": "이메일",
@@ -1502,6 +1509,13 @@ const translations = {
     "auth.login.loginCard": "Login",
     "auth.login.description":
       "Enter your email and password to sign in to Workeasy.",
+    "auth.login.demoTitle": "Try the demo now",
+    "auth.login.demoDescription":
+      "The public demo account is pre-filled. Its store, staff, and schedule return to the starting state every time you sign in.",
+    "auth.login.demoResetSuccess":
+      "The demo data has been restored to its starting state.",
+    "auth.login.demoResetError":
+      "The demo data could not be prepared. Please try again shortly.",
     "auth.login.forgotPassword": "Forgot your password?",
     "auth.login.sessionExpired":
       "Your session has expired. Please sign in again.",
@@ -2880,6 +2894,13 @@ const translations = {
     "auth.login.loginCard": "ログイン",
     "auth.login.description":
       "メールアドレスとパスワードを入力してWorkeasyにログインしてください。",
+    "auth.login.demoTitle": "すぐにデモを体験できます",
+    "auth.login.demoDescription":
+      "公開デモアカウントが入力済みです。ログインするたびに店舗、スタッフ、シフトが初期状態に戻ります。",
+    "auth.login.demoResetSuccess":
+      "デモデータを初期状態に戻しました。",
+    "auth.login.demoResetError":
+      "デモデータを準備できませんでした。しばらくしてからもう一度お試しください。",
     "auth.login.forgotPassword": "パスワードをお忘れですか？",
     "auth.login.sessionExpired":
       "セッションが期限切れです。再度ログインしてください。",

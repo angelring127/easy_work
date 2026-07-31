@@ -1,7 +1,11 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -19,16 +23,19 @@ import { defaultLocale } from "@/lib/i18n-config";
 import { useAuth } from "@/contexts/auth-context";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Info } from "lucide-react";
 
 function SignInContent() {
   const { locale } = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentLocale = (locale as Locale) || defaultLocale;
   const { user, loading, isProcessingInvite, setProcessingInvite } = useAuth();
   const { toast } = useToast();
 
   const sessionExpired = searchParams.get("sessionExpired") === "true";
+  const isSamplePage = pathname.endsWith("/sample");
 
   // 초대 링크 처리 (URL 해시에서 access_token 확인)
   useEffect(() => {
@@ -179,7 +186,7 @@ function SignInContent() {
   // 로딩 중이거나 이미 로그인된 경우 또는 초대 링크 처리 중 로딩 표시
   if (loading || user || isProcessingInvite) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-lg font-medium text-gray-700">
@@ -193,7 +200,7 @@ function SignInContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         {/* 언어 스위처 */}
         <div className="flex justify-end">
@@ -234,7 +241,23 @@ function SignInContent() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isSamplePage && (
+              <div
+                className="mb-6 rounded-md border border-border bg-muted/50 p-4"
+                role="note"
+                data-testid="demo-account-note"
+              >
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t("auth.login.demoTitle", currentLocale)}</span>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {t("auth.login.demoDescription", currentLocale)}
+                </p>
+              </div>
+            )}
             <SignInForm
+              prefillDemoAccount={isSamplePage}
               onSuccess={handleSignInSuccess}
               onError={handleSignInError}
             />
