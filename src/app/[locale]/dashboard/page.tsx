@@ -9,7 +9,7 @@ import { usePermissions, useAdminAccess } from "@/hooks/use-permissions";
 import { MasterOnly } from "@/components/auth/permission-guard";
 import { UserRole } from "@/types/auth";
 import { ResponsiveHeader } from "@/components/layout/responsive-header";
-import { WorkHoursAnalyticsPanel } from "@/components/dashboard/work-hours-analytics-panel";
+import { OperationsDashboard } from "@/components/dashboard/operations-dashboard";
 import {
   Card,
   CardContent,
@@ -55,7 +55,6 @@ export default function DashboardPage() {
   const {
     canManageStore,
     canManageUsers,
-    canApproveShifts,
     canViewAnalytics,
     isManager,
   } = useAdminAccess();
@@ -181,7 +180,7 @@ export default function DashboardPage() {
       key: "analytics",
       label: t("dashboard.analytics", currentLocale),
       icon: BarChart3,
-      onClick: () => {},
+      onClick: () => router.push(`/${locale}/dashboard/analytics`),
       disabled: !(canViewAnalytics || isManager),
     });
 
@@ -241,9 +240,9 @@ export default function DashboardPage() {
         onLogout={handleSignOut}
       />
 
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h2 className="mb-2 min-w-0 text-2xl font-bold text-gray-900 [overflow-wrap:anywhere]">
             {t("dashboard.welcome", currentLocale, { name: user.email })}
           </h2>
           {currentStore && (
@@ -315,8 +314,9 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        <div className="hidden lg:grid lg:grid-cols-[280px_minmax(0,1fr)] gap-6">
-          <aside className="space-y-4">
+        {accessibleStores.length > 0 && (
+          <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <aside className="hidden space-y-4 lg:block">
             <Card>
               <CardHeader>
                 <CardTitle>{t("dashboard.title", currentLocale)}</CardTitle>
@@ -325,11 +325,10 @@ export default function DashboardPage() {
               <CardContent className="space-y-2">
                 {desktopNavItems.map((item) => {
                   const Icon = item.icon;
-                  const isAnalytics = item.key === "analytics";
                   return (
                     <Button
                       key={item.key}
-                      variant={isAnalytics ? "default" : "outline"}
+                      variant="outline"
                       className="w-full justify-start"
                       onClick={item.onClick}
                       disabled={item.disabled}
@@ -362,208 +361,59 @@ export default function DashboardPage() {
             )}
           </aside>
 
-          <section>
-            <WorkHoursAnalyticsPanel
+          <section className="min-w-0">
+            <OperationsDashboard
               locale={currentLocale}
               storeId={currentStore?.id}
               storeName={currentStore?.name}
-              hasAnalyticsAccess={canViewAnalytics || isManager}
             />
-          </section>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-6">
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                {t("dashboard.schedule", currentLocale)}
-              </CardTitle>
-              <CardDescription>
-                {t("dashboard.scheduleDescription", currentLocale)}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => router.push(`/${locale}/schedule`)}
-                >
-                  {t("dashboard.viewSchedule", currentLocale)}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5" />
-                {t("dashboard.shiftRequests", currentLocale)}
-              </CardTitle>
-              <CardDescription>
-                {t("dashboard.shiftRequestsDescription", currentLocale)}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => router.push(`/${locale}/shifts`)}
-                  disabled
-                >
-                  {t("dashboard.viewRequests", currentLocale)}
-                </Button>
-                {canApproveShifts && (
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => router.push(`/${locale}/shifts/approve`)}
-                    disabled
-                  >
-                    {t("dashboard.approveRequests", currentLocale)}
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {(canManageUsers || isManager) && (
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserPlus className="h-5 w-5" />
-                  {t("dashboard.userManagement", currentLocale)}
+            <Card className="mt-6 lg:hidden">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">
+                  {t("dashboard.quickActions", currentLocale)}
                 </CardTitle>
                 <CardDescription>
-                  {t("dashboard.userManagementDescription", currentLocale)}
+                  {t("dashboard.overview.quickActionsDescription", currentLocale)}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() =>
-                      router.push(`/${locale}/stores/${currentStore?.id}/users`)
-                    }
-                    disabled={!currentStore}
-                  >
-                    {t("dashboard.viewUsers", currentLocale)}
-                  </Button>
-                  {canManageUsers && (
+              <CardContent className="grid grid-cols-2 gap-2">
+                {desktopNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
                     <Button
+                      key={item.key}
                       variant="outline"
-                      className="w-full justify-start"
-                      onClick={() =>
-                        router.push(`/${locale}/stores/${currentStore?.id}/users`)
-                      }
-                      disabled={!currentStore}
+                      className="min-w-0 justify-start px-3 text-xs sm:text-sm"
+                      onClick={item.onClick}
+                      disabled={item.disabled}
                     >
-                      {t("dashboard.inviteUsers", currentLocale)}
+                      <Icon className="mr-2 h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <MasterOnly>
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Store className="h-5 w-5" />
-                  {t("dashboard.storeManagement", currentLocale)}
-                </CardTitle>
-                <CardDescription>
-                  {t("dashboard.storeManagementDescription", currentLocale)}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => router.push(`/${locale}/stores`)}
-                  >
-                    {t("dashboard.viewStores", currentLocale)}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => router.push(`/${locale}/stores/create`)}
-                  >
-                    {t("dashboard.createStore", currentLocale)}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </MasterOnly>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="h-5 w-5" />
-                {t("dashboard.settings", currentLocale)}
-              </CardTitle>
-              <CardDescription>
-                {t("dashboard.settingsDescription", currentLocale)}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => router.push(`/${locale}/profile`)}
-                >
-                  {t("dashboard.profile", currentLocale)}
-                </Button>
+                  );
+                })}
                 {canManageStore && currentStore && (
                   <Button
                     variant="outline"
-                    className="w-full justify-start"
+                    className="min-w-0 justify-start px-3 text-xs sm:text-sm"
                     onClick={() =>
                       router.push(
                         `/${locale}/stores/${currentStore.id}/edit?from=dashboard`
                       )
                     }
                   >
-                    {t("dashboard.storeSettings", currentLocale)}
+                    <Settings className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {t("dashboard.storeSettings", currentLocale)}
+                    </span>
                   </Button>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {(canViewAnalytics || isManager) && (
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5" />
-                  {t("dashboard.analytics", currentLocale)}
-                </CardTitle>
-                <CardDescription>
-                  {t("dashboard.analyticsDescription", currentLocale)}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() => router.push(`/${locale}/dashboard/analytics`)}
-                    disabled={!currentStore}
-                  >
-                    {t("dashboard.viewAnalytics", currentLocale)}
-                  </Button>
-                </div>
               </CardContent>
             </Card>
-          )}
-        </div>
+          </section>
+          </div>
+        )}
       </main>
 
       <Dialog open={showNoStoreModal} onOpenChange={setShowNoStoreModal}>

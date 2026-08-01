@@ -39,6 +39,7 @@ import { useToast } from "@/hooks/use-toast";
 import { t, type Locale } from "@/lib/i18n";
 import { CrossStoreAssignment } from "@/lib/supabase/types";
 import { buildCrossStoreIdentityKey } from "@/lib/schedule/cross-store-identity";
+import type { DashboardDaySummary } from "@/lib/dashboard/overview";
 import {
   format,
   startOfWeek,
@@ -115,6 +116,8 @@ export default function SchedulePage() {
     CrossStoreAssignment[]
   >([]);
   const [businessHours, setBusinessHours] = useState<BusinessHour[]>([]);
+  const [coverageDays, setCoverageDays] = useState<DashboardDaySummary[]>([]);
+  const [coverageLoadError, setCoverageLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -154,6 +157,7 @@ export default function SchedulePage() {
     if (!currentStore?.id) return;
 
     setLoading(true);
+    setCoverageLoadError(false);
     try {
       // 현재 주의 시작일과 종료일 계산 (매번 새로 계산, 로컬 시간대 기준)
       const currentWeekStart = startOfWeek(currentWeek, { weekStartsOn: 1 });
@@ -175,6 +179,7 @@ export default function SchedulePage() {
         crossStoreAssignmentsRes,
         businessHoursRes,
         workItemsRes,
+        coverageRes,
       ] = await Promise.all([
         fetch(
           `/api/schedule/assignments?store_id=${currentStore.id}&from=${fromDate}&to=${toDate}`
@@ -188,6 +193,12 @@ export default function SchedulePage() {
         ),
         fetch(`/api/store-business-hours?store_id=${currentStore.id}`),
         fetch(`/api/work-items?store_id=${currentStore.id}`),
+        fetch(
+          `/api/dashboard/overview?store_id=${currentStore.id}&from=${fromDate}&to=${toDate}&today=${format(
+            new Date(),
+            "yyyy-MM-dd"
+          )}`
+        ),
       ]);
 
       if (assignmentsRes.ok) {
@@ -220,6 +231,16 @@ export default function SchedulePage() {
         if (businessHoursData.success) {
           setBusinessHours(businessHoursData.data || []);
         }
+      }
+
+      if (coverageRes.ok) {
+        const coverageData = await coverageRes.json();
+        const coverageLoaded = Boolean(coverageData.success);
+        setCoverageDays(coverageLoaded ? coverageData.data?.days || [] : []);
+        setCoverageLoadError(!coverageLoaded);
+      } else {
+        setCoverageDays([]);
+        setCoverageLoadError(true);
       }
 
       // Work Items 확인
@@ -284,6 +305,8 @@ export default function SchedulePage() {
       }
     } catch (error) {
       console.error("스케줄 데이터 로드 실패:", error);
+      setCoverageDays([]);
+      setCoverageLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -646,6 +669,8 @@ export default function SchedulePage() {
                 onSelectWeek={setCurrentWeek}
                 isWeekNavigationLoading={loading}
                 canManage={canManage}
+                coverageDays={canManage ? coverageDays : []}
+                coverageLoadError={canManage && coverageLoadError}
               />
             </div>
             {(loading || weekGridLoading) && (

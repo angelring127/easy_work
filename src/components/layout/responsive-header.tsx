@@ -39,7 +39,7 @@ export function ResponsiveHeader({
           </div>
 
           {/* Desktop Navigation (hidden on mobile) */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden items-center space-x-4 lg:flex">
             <LanguageSwitcher />
             <StoreSwitcher />
             {userEmail && (

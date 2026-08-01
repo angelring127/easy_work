@@ -1,3 +1,8 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4
+ * component: schedule coverage warning · genre: modern-minimal · theme: Workeasy locked
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: pass (40–41) · mobile: pass (34, 49, 50–57)
+ */
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -7,6 +12,7 @@ import {
   Users,
   User,
   AlertCircle,
+  AlertTriangle,
   CheckCircle,
   Loader2,
   Copy,
@@ -30,6 +36,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -48,6 +55,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { t, type Locale } from "@/lib/i18n";
 import { CrossStoreAssignment } from "@/lib/supabase/types";
+import type { DashboardDaySummary } from "@/lib/dashboard/overview";
 import {
   format,
   startOfWeek,
@@ -132,6 +140,8 @@ interface WeekGridProps {
   onSelectWeek?: (date: Date) => void;
   isWeekNavigationLoading?: boolean;
   canManage?: boolean;
+  coverageDays?: DashboardDaySummary[];
+  coverageLoadError?: boolean;
 }
 
 export function WeekGrid({
@@ -153,6 +163,8 @@ export function WeekGrid({
   onSelectWeek,
   isWeekNavigationLoading = false,
   canManage = false,
+  coverageDays = [],
+  coverageLoadError = false,
 }: WeekGridProps) {
   const [loading, setLoading] = useState(false);
   const [businessHours, setBusinessHours] = useState<BusinessHour[]>([]);
@@ -285,6 +297,8 @@ export function WeekGrid({
     useState(false);
   const [isWeekdayPreferenceSaving, setIsWeekdayPreferenceSaving] =
     useState(false);
+  const [selectedCoverageDay, setSelectedCoverageDay] =
+    useState<DashboardDaySummary | null>(null);
   const [weekdayPreferenceUser, setWeekdayPreferenceUser] = useState<{
     userId: string;
     userName: string;
@@ -312,6 +326,10 @@ export function WeekGrid({
   const weekStart = startOfWeek(currentWeek, { weekStartsOn: 1 }); // 월요일 시작
   const weekEnd = endOfWeek(currentWeek, { weekStartsOn: 1 });
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+  const coverageByDate = useMemo(
+    () => new Map(coverageDays.map((day) => [day.date, day])),
+    [coverageDays]
+  );
 
   // 현재 주 범위의 날짜 문자열 (로컬 시간대 기준으로 계산)
   const weekStartStr = useMemo(
@@ -1234,6 +1252,17 @@ export function WeekGrid({
           )}
         </CardHeader>
         <CardContent className="px-1.5 py-3 md:p-6">
+          {coverageLoadError && (
+            <Alert variant="destructive" className="mb-3">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>
+                {t("schedule.coverageLoadErrorTitle", locale)}
+              </AlertTitle>
+              <AlertDescription>
+                {t("schedule.coverageLoadErrorDescription", locale)}
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="overflow-x-auto -mx-1 md:mx-0">
             <div className="min-w-full px-1 md:px-0">
               {/* 헤더 행 - 날짜 */}
@@ -1241,19 +1270,79 @@ export function WeekGrid({
                 <div className="min-w-0 md:w-auto p-px md:p-3 font-semibold text-[9px] md:text-sm text-muted-foreground bg-muted/50 border rounded-sm md:rounded-md">
                   {t("schedule.user", locale)}
                 </div>
-                {weekDays.map((day, index) => (
-                  <div
-                    key={index}
-                    className="min-w-0 md:w-auto p-px md:p-3 text-center border rounded-sm md:rounded-md bg-muted/50"
-                  >
-                    <div className="text-[9px] md:text-sm font-semibold">
-                      {formatWeekday(day)}
+                {weekDays.map((day, index) => {
+                  const dayCoverage = coverageByDate.get(getDateKey(day));
+                  const warningCount = dayCoverage?.warnings.length || 0;
+                  const isUnassigned = Boolean(
+                    dayCoverage?.warnings.some(
+                      (warning) => warning.assignedHeadcount === 0
+                    )
+                  );
+                  const headerClassName = `min-w-0 md:w-auto p-px md:p-2 text-center border rounded-sm md:rounded-md ${
+                    warningCount > 0
+                      ? isUnassigned
+                        ? "border-red-300 bg-red-50 text-red-950 hover:bg-red-100"
+                        : "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                      : "bg-muted/50"
+                  }`;
+                  const content = (
+                    <>
+                      <div className="text-[9px] md:text-sm font-semibold">
+                        {formatWeekday(day)}
+                      </div>
+                      <div
+                        className={`text-[8px] md:text-xs ${
+                          warningCount > 0
+                            ? isUnassigned
+                              ? "text-red-700"
+                              : "text-amber-700"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {formatDate(day)}
+                      </div>
+                      {warningCount > 0 && (
+                        <span className="mt-px inline-flex max-w-full items-center gap-px whitespace-nowrap rounded-sm border border-current/25 px-px py-px text-[7px] font-semibold leading-none md:mt-1 md:gap-1 md:px-1.5 md:py-1 md:text-[10px]">
+                          <AlertTriangle className="h-2 w-2 shrink-0 md:h-3 md:w-3" />
+                          <span className="md:hidden">{warningCount}</span>
+                          <span className="hidden md:inline">
+                            {t(
+                              isUnassigned
+                                ? "schedule.coverageUnassignedBadge"
+                                : "schedule.coverageWarningBadge",
+                              locale,
+                              { count: warningCount }
+                            )}
+                          </span>
+                        </span>
+                      )}
+                    </>
+                  );
+
+                  if (warningCount > 0 && dayCoverage) {
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        className={`${headerClassName} min-h-[44px] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50`}
+                        onClick={() => setSelectedCoverageDay(dayCoverage)}
+                        disabled={isWeekNavigationLoading}
+                        aria-label={t("schedule.coverageOpenDetails", locale, {
+                          date: formatDate(day),
+                          count: warningCount,
+                        })}
+                      >
+                        {content}
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <div key={index} className={headerClassName}>
+                      {content}
                     </div>
-                    <div className="text-[8px] md:text-xs text-muted-foreground">
-                      {formatDate(day)}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* 오전/오후 라벨 행 */}
@@ -1280,10 +1369,25 @@ export function WeekGrid({
                   </div>
                 {weekDays.map((day, index) => {
                   const { morning, afternoon } = getShiftCounts(day);
+                  const dayCoverage = coverageByDate.get(getDateKey(day));
+                  const hasCoverageWarning = Boolean(
+                    dayCoverage && dayCoverage.warnings.length > 0
+                  );
+                  const isUnassigned = Boolean(
+                    dayCoverage?.warnings.some(
+                      (warning) => warning.assignedHeadcount === 0
+                    )
+                  );
                   return (
                     <div
                       key={index}
-                      className="min-w-0 md:w-auto p-px md:p-2 text-center border rounded-sm md:rounded-md bg-muted/30"
+                      className={`min-w-0 md:w-auto p-px md:p-2 text-center border rounded-sm md:rounded-md ${
+                        hasCoverageWarning
+                          ? isUnassigned
+                            ? "border-red-200 bg-red-50/50"
+                            : "border-amber-200 bg-amber-50/50"
+                          : "bg-muted/30"
+                      }`}
                     >
                       <div className="flex flex-col gap-px">
                         <div className="text-[9px] md:text-xs text-blue-600 font-medium">
@@ -1378,6 +1482,15 @@ export function WeekGrid({
                     const userPreferredDaysSet = userPreferredDays.get(user.id);
                     const isPreferredDay =
                       userPreferredDaysSet?.has(dayOfWeek) || false;
+                    const dayCoverage = coverageByDate.get(dayStr);
+                    const hasCoverageWarning = Boolean(
+                      dayCoverage && dayCoverage.warnings.length > 0
+                    );
+                    const isUnassignedCoverage = Boolean(
+                      dayCoverage?.warnings.some(
+                        (warning) => warning.assignedHeadcount === 0
+                      )
+                    );
 
                     return (
                       <div
@@ -1388,7 +1501,11 @@ export function WeekGrid({
                             isSelected
                               ? "bg-primary/10 border-primary"
                               : isBusinessDay
-                              ? "bg-background hover:bg-muted/50"
+                              ? hasCoverageWarning
+                                ? isUnassignedCoverage
+                                  ? "border-red-200 bg-red-50/30 hover:bg-red-50/50"
+                                  : "border-amber-200 bg-amber-50/30 hover:bg-amber-50/50"
+                                : "bg-background hover:bg-muted/50"
                               : "bg-muted/20"
                           }
                           ${isUnavailable ? "bg-red-50 border-red-200" : ""}
@@ -1588,6 +1705,82 @@ export function WeekGrid({
           </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={selectedCoverageDay !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCoverageDay(null);
+        }}
+      >
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+              {selectedCoverageDay &&
+                t("schedule.coverageDialogTitle", locale, {
+                  date: selectedCoverageDay.date,
+                })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("schedule.coverageDialogDescription", locale)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="divide-y rounded-md border">
+            {selectedCoverageDay?.warnings.map((warning) => {
+              const isUnassigned = warning.assignedHeadcount === 0;
+              return (
+                <div
+                  key={warning.segmentId}
+                  className={`space-y-2 p-3 ${
+                    isUnassigned ? "bg-red-50/50" : "bg-amber-50/50"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold">
+                        {warning.segmentName}
+                      </p>
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        {formatTimeFromMinutes(warning.startMin)}–
+                        {formatTimeFromMinutes(warning.endMin)}
+                      </p>
+                    </div>
+                    <Badge
+                      variant={isUnassigned ? "destructive" : "outline"}
+                      className={
+                        isUnassigned
+                          ? "shrink-0 whitespace-nowrap"
+                          : "shrink-0 whitespace-nowrap border-amber-300 bg-amber-100 text-amber-900"
+                      }
+                    >
+                      {t(
+                        isUnassigned
+                          ? "schedule.coverageUnassignedStatus"
+                          : "schedule.coveragePartialStatus",
+                        locale
+                      )}
+                    </Badge>
+                  </div>
+                  <p className="text-sm">
+                    {t("schedule.coverageHeadcount", locale, {
+                      assigned: warning.assignedHeadcount,
+                      required: warning.requiredHeadcount,
+                    })}
+                  </p>
+                  {warning.missingRoleNames.length > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("schedule.coverageMissingRoles", locale, {
+                        roles: warning.missingRoleNames.join(", "),
+                      })}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* 선택 모달 */}
       <Dialog

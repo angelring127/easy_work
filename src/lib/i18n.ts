@@ -315,6 +315,69 @@ const translations = {
     "dashboard.quickCreateSchedule": "스케줄 생성",
     "dashboard.quickInviteUser": "사용자 초대",
     "dashboard.quickApproveShifts": "교대 승인",
+    "dashboard.overview.title": "이번 주 운영",
+    "dashboard.overview.subtitleManager":
+      "{store}의 오늘 상태와 이번 주 스케줄을 확인하세요.",
+    "dashboard.overview.subtitleStaff":
+      "{store}에서 예정된 내 근무를 확인하세요.",
+    "dashboard.overview.weekSummary": "이번 주 운영 요약",
+    "dashboard.overview.today": "오늘 근무",
+    "dashboard.overview.scheduledStaff": "{shifts}개 근무 배정",
+    "dashboard.overview.weekHours": "이번 주 근무 시간",
+    "dashboard.overview.hoursUnit": "시간",
+    "dashboard.overview.shiftCount": "총 {count}개 근무",
+    "dashboard.overview.coverage": "운영 커버리지",
+    "dashboard.overview.coverageSummary": "충족한 운영 구간",
+    "dashboard.overview.coverageNoPattern": "운영 패턴 미설정",
+    "dashboard.overview.nextShift": "다음 근무",
+    "dashboard.overview.nextShiftDescription": "이번 주 가장 빠른 근무",
+    "dashboard.overview.activeStaff": "활성 직원",
+    "dashboard.overview.pendingInvitations": "대기 중 초대 {count}개",
+    "dashboard.overview.weekShifts": "이번 주 근무",
+    "dashboard.overview.weekShiftsDescription": "내게 배정된 근무 수",
+    "dashboard.overview.attentionTitle": "확인 필요",
+    "dashboard.overview.attentionDescription":
+      "이번 주 운영 전에 확인할 항목입니다.",
+    "dashboard.overview.attentionEmpty": "현재 확인이 필요한 항목이 없습니다.",
+    "dashboard.overview.coverageAttention": "커버리지 경고 {count}개",
+    "dashboard.overview.coverageAttentionAction":
+      "전체 스케줄에서 부족한 구간을 조정하세요.",
+    "dashboard.overview.workloadAttention":
+      "희망 주 근무 시간을 초과한 직원 {count}명",
+    "dashboard.overview.invitationAttention": "대기 중인 초대 {count}개",
+    "dashboard.overview.invitationAttentionDetail":
+      "사용자 관리에서 초대 상태를 확인하세요.",
+    "dashboard.overview.scheduleTitle": "이번 주 스케줄",
+    "dashboard.overview.scheduleDescriptionManager":
+      "요일별 배정과 운영 커버리지를 함께 확인합니다.",
+    "dashboard.overview.scheduleDescriptionStaff":
+      "요일별로 예정된 내 근무를 확인합니다.",
+    "dashboard.overview.viewFullSchedule": "전체 스케줄 보기",
+    "dashboard.overview.status.covered": "충족",
+    "dashboard.overview.status.warning": "확인 필요",
+    "dashboard.overview.status.closed": "운영 없음",
+    "dashboard.overview.noShifts": "배정된 근무가 없습니다.",
+    "dashboard.overview.teamMember": "직원",
+    "dashboard.overview.workItem": "근무 항목",
+    "dashboard.overview.coverageAttentionDetail":
+      "필요 {required}명 중 {assigned}명 배정",
+    "dashboard.overview.missingRoles": "미충족 역할: {roles}",
+    "dashboard.overview.daySummary": "직원 {staff}명 · {hours}시간",
+    "dashboard.overview.workloadTitle": "직원별 주간 시간",
+    "dashboard.overview.workloadDescription":
+      "배정 시간과 희망 주 근무 시간을 비교합니다.",
+    "dashboard.overview.desiredHours": "희망 {hours}시간",
+    "dashboard.overview.noTarget": "희망 시간 미설정",
+    "dashboard.overview.workloadStatus.over": "초과",
+    "dashboard.overview.workloadStatus.onTarget": "근접",
+    "dashboard.overview.workloadStatus.under": "여유",
+    "dashboard.overview.workloadStatus.unset": "기준 없음",
+    "dashboard.overview.quickActionsDescription":
+      "자주 사용하는 관리 화면으로 이동합니다.",
+    "dashboard.overview.loadError": "운영 정보를 불러오지 못했습니다.",
+    "dashboard.overview.loadErrorDescription":
+      "연결 상태를 확인한 뒤 다시 시도해주세요.",
+    "dashboard.overview.retry": "다시 시도",
     "dashboard.myInfo": "내 정보",
     "dashboard.scheduleManagement": "스케줄 관리",
     "dashboard.chat": "채팅",
@@ -1275,6 +1338,20 @@ const translations = {
     "export.crossStoreLegend": "다른 지점 근무 범례",
     // week grid
     "schedule.user": "사용자",
+    "schedule.coverageWarningBadge": "부족 {count}",
+    "schedule.coverageUnassignedBadge": "미배정 {count}",
+    "schedule.coverageOpenDetails":
+      "{date}의 인력 부족 {count}건 상세 보기",
+    "schedule.coverageDialogTitle": "{date} 인력 부족",
+    "schedule.coverageDialogDescription":
+      "운영 패턴 기준을 충족하지 못한 시간대를 확인하고 스케줄을 조정하세요.",
+    "schedule.coverageUnassignedStatus": "전체 미배정",
+    "schedule.coveragePartialStatus": "일부 부족",
+    "schedule.coverageHeadcount": "필요 {required}명 중 {assigned}명 배정",
+    "schedule.coverageMissingRoles": "부족 직무: {roles}",
+    "schedule.coverageLoadErrorTitle": "인력 충족 상태를 확인하지 못했습니다",
+    "schedule.coverageLoadErrorDescription":
+      "페이지를 새로고침한 후 경고 상태를 다시 확인하세요.",
     "schedule.clickToAssign": "클릭하여 배정",
     "schedule.noUsers": "사용자가 없습니다",
     "schedule.selectAction": "작업을 선택하세요",
@@ -1650,6 +1727,69 @@ const translations = {
     "dashboard.quickCreateSchedule": "Create Schedule",
     "dashboard.quickInviteUser": "Invite User",
     "dashboard.quickApproveShifts": "Approve Shifts",
+    "dashboard.overview.title": "This Week’s Operations",
+    "dashboard.overview.subtitleManager":
+      "Review today’s status and this week’s schedule for {store}.",
+    "dashboard.overview.subtitleStaff":
+      "Review your scheduled shifts at {store}.",
+    "dashboard.overview.weekSummary": "This week’s operations summary",
+    "dashboard.overview.today": "Today",
+    "dashboard.overview.scheduledStaff": "{shifts} scheduled shifts",
+    "dashboard.overview.weekHours": "Weekly hours",
+    "dashboard.overview.hoursUnit": "hrs",
+    "dashboard.overview.shiftCount": "{count} shifts total",
+    "dashboard.overview.coverage": "Operating coverage",
+    "dashboard.overview.coverageSummary": "Operating segments covered",
+    "dashboard.overview.coverageNoPattern": "No operating pattern set",
+    "dashboard.overview.nextShift": "Next shift",
+    "dashboard.overview.nextShiftDescription": "Earliest shift this week",
+    "dashboard.overview.activeStaff": "Active staff",
+    "dashboard.overview.pendingInvitations": "{count} pending invitations",
+    "dashboard.overview.weekShifts": "Weekly shifts",
+    "dashboard.overview.weekShiftsDescription": "Shifts assigned to you",
+    "dashboard.overview.attentionTitle": "Needs Review",
+    "dashboard.overview.attentionDescription":
+      "Items to check before this week’s operations.",
+    "dashboard.overview.attentionEmpty": "There are no items to review right now.",
+    "dashboard.overview.coverageAttention": "{count} coverage warnings",
+    "dashboard.overview.coverageAttentionAction":
+      "Adjust uncovered segments in the full schedule.",
+    "dashboard.overview.workloadAttention":
+      "{count} staff above their desired weekly hours",
+    "dashboard.overview.invitationAttention": "{count} pending invitations",
+    "dashboard.overview.invitationAttentionDetail":
+      "Review invitation status in User Management.",
+    "dashboard.overview.scheduleTitle": "This Week’s Schedule",
+    "dashboard.overview.scheduleDescriptionManager":
+      "Review assignments and operating coverage by day.",
+    "dashboard.overview.scheduleDescriptionStaff":
+      "Review your scheduled shifts by day.",
+    "dashboard.overview.viewFullSchedule": "View Full Schedule",
+    "dashboard.overview.status.covered": "Covered",
+    "dashboard.overview.status.warning": "Needs review",
+    "dashboard.overview.status.closed": "No operations",
+    "dashboard.overview.noShifts": "No shifts are scheduled.",
+    "dashboard.overview.teamMember": "Team member",
+    "dashboard.overview.workItem": "Work item",
+    "dashboard.overview.coverageAttentionDetail":
+      "Assigned {assigned} of {required} required staff",
+    "dashboard.overview.missingRoles": "Missing roles: {roles}",
+    "dashboard.overview.daySummary": "{staff} staff · {hours} hours",
+    "dashboard.overview.workloadTitle": "Weekly Hours by Staff",
+    "dashboard.overview.workloadDescription":
+      "Compare assigned hours with each person’s desired weekly hours.",
+    "dashboard.overview.desiredHours": "Target {hours} hours",
+    "dashboard.overview.noTarget": "No desired hours set",
+    "dashboard.overview.workloadStatus.over": "Over",
+    "dashboard.overview.workloadStatus.onTarget": "Near target",
+    "dashboard.overview.workloadStatus.under": "Available",
+    "dashboard.overview.workloadStatus.unset": "No target",
+    "dashboard.overview.quickActionsDescription":
+      "Open frequently used management screens.",
+    "dashboard.overview.loadError": "Couldn’t load operations data.",
+    "dashboard.overview.loadErrorDescription":
+      "Check your connection and try again.",
+    "dashboard.overview.retry": "Try Again",
     "dashboard.myInfo": "My Info",
     "dashboard.scheduleManagement": "Schedule Management",
     "dashboard.chat": "Chat",
@@ -2567,6 +2707,21 @@ const translations = {
     "export.crossStoreLegend": "Cross-store Work Legend",
     // week grid
     "schedule.user": "User",
+    "schedule.coverageWarningBadge": "Gaps {count}",
+    "schedule.coverageUnassignedBadge": "Empty {count}",
+    "schedule.coverageOpenDetails":
+      "View {count} staffing gaps for {date}",
+    "schedule.coverageDialogTitle": "Staffing gaps for {date}",
+    "schedule.coverageDialogDescription":
+      "Review the time segments that do not meet the operating pattern and adjust the schedule.",
+    "schedule.coverageUnassignedStatus": "Unassigned",
+    "schedule.coveragePartialStatus": "Partially staffed",
+    "schedule.coverageHeadcount":
+      "Assigned {assigned} of {required} required staff",
+    "schedule.coverageMissingRoles": "Missing roles: {roles}",
+    "schedule.coverageLoadErrorTitle": "Staffing coverage could not be checked",
+    "schedule.coverageLoadErrorDescription":
+      "Refresh the page and review the warning status again.",
     "schedule.clickToAssign": "Click to assign",
     "schedule.noUsers": "No users",
     "schedule.selectAction": "Select an action",
@@ -3038,6 +3193,69 @@ const translations = {
     "dashboard.quickCreateSchedule": "スケジュール作成",
     "dashboard.quickInviteUser": "ユーザー招待",
     "dashboard.quickApproveShifts": "シフト承認",
+    "dashboard.overview.title": "今週の運営",
+    "dashboard.overview.subtitleManager":
+      "{store}の今日の状況と今週のスケジュールを確認します。",
+    "dashboard.overview.subtitleStaff":
+      "{store}で予定されている自分の勤務を確認します。",
+    "dashboard.overview.weekSummary": "今週の運営概要",
+    "dashboard.overview.today": "今日の勤務",
+    "dashboard.overview.scheduledStaff": "勤務割当 {shifts}件",
+    "dashboard.overview.weekHours": "今週の勤務時間",
+    "dashboard.overview.hoursUnit": "時間",
+    "dashboard.overview.shiftCount": "合計 {count}件の勤務",
+    "dashboard.overview.coverage": "運営カバレッジ",
+    "dashboard.overview.coverageSummary": "条件を満たした運営区間",
+    "dashboard.overview.coverageNoPattern": "運営パターン未設定",
+    "dashboard.overview.nextShift": "次の勤務",
+    "dashboard.overview.nextShiftDescription": "今週最初の勤務",
+    "dashboard.overview.activeStaff": "アクティブスタッフ",
+    "dashboard.overview.pendingInvitations": "保留中の招待 {count}件",
+    "dashboard.overview.weekShifts": "今週の勤務",
+    "dashboard.overview.weekShiftsDescription": "自分に割り当てられた勤務数",
+    "dashboard.overview.attentionTitle": "確認が必要",
+    "dashboard.overview.attentionDescription":
+      "今週の運営前に確認する項目です。",
+    "dashboard.overview.attentionEmpty": "現在、確認が必要な項目はありません。",
+    "dashboard.overview.coverageAttention": "カバレッジ警告 {count}件",
+    "dashboard.overview.coverageAttentionAction":
+      "全体スケジュールで不足区間を調整してください。",
+    "dashboard.overview.workloadAttention":
+      "希望週勤務時間を超えたスタッフ {count}名",
+    "dashboard.overview.invitationAttention": "保留中の招待 {count}件",
+    "dashboard.overview.invitationAttentionDetail":
+      "ユーザー管理で招待状況を確認してください。",
+    "dashboard.overview.scheduleTitle": "今週のスケジュール",
+    "dashboard.overview.scheduleDescriptionManager":
+      "曜日別の割当と運営カバレッジを確認します。",
+    "dashboard.overview.scheduleDescriptionStaff":
+      "曜日別に予定されている自分の勤務を確認します。",
+    "dashboard.overview.viewFullSchedule": "全体スケジュールを見る",
+    "dashboard.overview.status.covered": "充足",
+    "dashboard.overview.status.warning": "確認が必要",
+    "dashboard.overview.status.closed": "運営なし",
+    "dashboard.overview.noShifts": "割り当てられた勤務はありません。",
+    "dashboard.overview.teamMember": "スタッフ",
+    "dashboard.overview.workItem": "勤務項目",
+    "dashboard.overview.coverageAttentionDetail":
+      "必要 {required}名のうち {assigned}名を割当",
+    "dashboard.overview.missingRoles": "不足役割: {roles}",
+    "dashboard.overview.daySummary": "スタッフ {staff}名 · {hours}時間",
+    "dashboard.overview.workloadTitle": "スタッフ別の週間時間",
+    "dashboard.overview.workloadDescription":
+      "割当時間と希望週勤務時間を比較します。",
+    "dashboard.overview.desiredHours": "希望 {hours}時間",
+    "dashboard.overview.noTarget": "希望時間未設定",
+    "dashboard.overview.workloadStatus.over": "超過",
+    "dashboard.overview.workloadStatus.onTarget": "目標付近",
+    "dashboard.overview.workloadStatus.under": "余裕あり",
+    "dashboard.overview.workloadStatus.unset": "基準なし",
+    "dashboard.overview.quickActionsDescription":
+      "よく使う管理画面へ移動します。",
+    "dashboard.overview.loadError": "運営情報を読み込めませんでした。",
+    "dashboard.overview.loadErrorDescription":
+      "接続状態を確認して、もう一度お試しください。",
+    "dashboard.overview.retry": "再試行",
     "dashboard.myInfo": "マイ情報",
     "dashboard.scheduleManagement": "スケジュール管理",
     "dashboard.chat": "チャット",
@@ -3934,6 +4152,20 @@ const translations = {
     "export.crossStoreLegend": "他店舗勤務の凡例",
     // week grid
     "schedule.user": "ユーザー",
+    "schedule.coverageWarningBadge": "不足 {count}",
+    "schedule.coverageUnassignedBadge": "未割当 {count}",
+    "schedule.coverageOpenDetails":
+      "{date}の人員不足{count}件の詳細を表示",
+    "schedule.coverageDialogTitle": "{date}の人員不足",
+    "schedule.coverageDialogDescription":
+      "運営パターンの条件を満たしていない時間帯を確認し、スケジュールを調整してください。",
+    "schedule.coverageUnassignedStatus": "全員未割当",
+    "schedule.coveragePartialStatus": "一部不足",
+    "schedule.coverageHeadcount": "必要{required}名のうち{assigned}名を割当",
+    "schedule.coverageMissingRoles": "不足役割: {roles}",
+    "schedule.coverageLoadErrorTitle": "人員充足状況を確認できませんでした",
+    "schedule.coverageLoadErrorDescription":
+      "ページを再読み込みして、警告状態をもう一度確認してください。",
     "schedule.clickToAssign": "クリックして割り当て",
     "schedule.noUsers": "ユーザーがいません",
     "schedule.selectAction": "アクションを選択してください",
