@@ -73,18 +73,51 @@ file_mutations = {
 package_mutations = {"add", "install", "remove", "update", "upgrade"}
 
 
+def consume_wrapper_options(tokens: list[str], wrapper: str) -> list[str]:
+    remaining = list(tokens)
+    options_with_values = {
+        "env": {"-u", "--unset", "-C", "--chdir", "-S", "--split-string"},
+        "sudo": {
+            "-C",
+            "-g",
+            "-h",
+            "-p",
+            "-r",
+            "-t",
+            "-T",
+            "-u",
+            "--chdir",
+            "--group",
+            "--host",
+            "--prompt",
+            "--role",
+            "--type",
+            "--user",
+        },
+    }
+
+    while remaining and remaining[0].startswith("-"):
+        option_token = remaining.pop(0)
+        if option_token == "--":
+            break
+        option = option_token.split("=", 1)[0]
+        if option in options_with_values.get(wrapper, set()) and "=" not in option_token:
+            if remaining:
+                remaining.pop(0)
+    return remaining
+
+
 def strip_prefixes(tokens: list[str]) -> list[str]:
     remaining = list(tokens)
-    while remaining and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", remaining[0]):
-        remaining.pop(0)
-
-    while remaining and remaining[0] in {"command", "env", "sudo"}:
-        wrapper = remaining.pop(0)
-        if wrapper == "sudo":
-            while remaining and remaining[0].startswith("-"):
-                remaining.pop(0)
+    while remaining:
         while remaining and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", remaining[0]):
             remaining.pop(0)
+
+        if not remaining or remaining[0] not in {"command", "env", "sudo"}:
+            break
+
+        wrapper = remaining.pop(0)
+        remaining = consume_wrapper_options(remaining, wrapper)
 
     return remaining
 
@@ -100,14 +133,13 @@ def git_subcommand(tokens: list[str]) -> str:
     return tokens[index] if index < len(tokens) else ""
 
 
-def segment_mutates(segment: str) -> bool:
-    try:
-        tokens = strip_prefixes(shlex.split(segment, posix=True))
-    except ValueError:
-        return True
-
+def segment_mutates(segment: list[str]) -> bool:
+    tokens = strip_prefixes(segment)
     if not tokens:
         return False
+
+    if any(token and set(token) <= {"<", ">", "&"} for token in tokens):
+        return True
 
     executable = os.path.basename(tokens[0])
     if executable == "git":
@@ -122,11 +154,29 @@ def segment_mutates(segment: str) -> bool:
         return True
     if executable == "perl" and any(token.startswith("-pi") for token in tokens[1:]):
         return True
-    return any(token in {">", ">>", "1>", "1>>"} for token in tokens)
+    return False
+
+
+def shell_segments(shell_command: str) -> list[list[str]]:
+    lexer = shlex.shlex(shell_command, posix=True, punctuation_chars=";&|<>\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+
+    segments: list[list[str]] = [[]]
+    for token in lexer:
+        if token in {"\n", ";", "&&", "||", "|"}:
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    return segments
 
 
 shell_substitution = "$(" in command or "`" in command or "<<" in command
-segments = re.split(r"\n|;|&&|\|\||\|", command)
+try:
+    segments = shell_segments(command)
+except ValueError:
+    segments = [["apply_patch"]]
 
-if shell_substitution or any(segment_mutates(segment.strip()) for segment in segments):
+if shell_substitution or any(segment_mutates(segment) for segment in segments):
     deny("Mutating shell commands are disabled during independent review mode.")
