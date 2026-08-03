@@ -1835,8 +1835,8 @@
     "semantic_hash": "d054bb8fa867f8d5abfa40fb99129b4a"
   },
   ".claude/hooks/review-mode-guard.py": {
-    "mtime": 1785743600.0623732,
-    "ast_hash": "899fcf6bcd55590b647533a9d7afa6ce",
+    "mtime": 1785744243.381195,
+    "ast_hash": "ddfa1ac697a907f4973e119e02e57444",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -1845,8 +1845,8 @@
     "semantic_hash": ""
   },
   ".codex/skills/implementation-review-workflow/scripts/start-claude-review.sh": {
-    "mtime": 1785743767.467191,
-    "ast_hash": "55fed557df3cab0ef8943fc3145e029b",
+    "mtime": 1785744243.3815775,
+    "ast_hash": "5a5fe6f6a4afb4aab73e1f7fd9713644",
     "semantic_hash": ""
   },
   ".codex/skills/implementation-review-workflow/scripts/validate-review-inputs.sh": {
@@ -1860,8 +1860,8 @@
     "semantic_hash": ""
   },
   ".codex/skills/implementation-review-workflow/SKILL.md": {
-    "mtime": 1785743600.060206,
-    "ast_hash": "27a1cb6cfb0bbdd0b219841f09a12547",
+    "mtime": 1785744243.3820758,
+    "ast_hash": "1b651bfc862f917765ee584aafd0f83a",
     "semantic_hash": ""
   },
   ".codex/skills/implementation-review-workflow/agents/openai.yaml": {
@@ -1872,6 +1872,11 @@
   "docs/AI_AGENT_IMPLEMENTATION_REVIEW_WORKFLOW.md": {
     "mtime": 1785743107.6239252,
     "ast_hash": "94b6e1b4ba41117971540658ed0ac0f0",
+    "semantic_hash": ""
+  },
+  ".codex/skills/implementation-review-workflow/scripts/test-review-guard.py": {
+    "mtime": 1785744243.3818567,
+    "ast_hash": "677f7c42b6a877270ac15e8905c7aa84",
     "semantic_hash": ""
   }
 }

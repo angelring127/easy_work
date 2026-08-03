@@ -37,6 +37,12 @@ bash .codex/skills/implementation-review-workflow/scripts/validate-review-inputs
 
 Stop if the validator fails. Do not substitute an unbounded working-tree review for a missing checkpoint.
 
+When changing the Claude guard or launcher, run:
+
+```bash
+python3 .codex/skills/implementation-review-workflow/scripts/test-review-guard.py
+```
+
 ## Coordinate with Orca
 
 Create one Run per feature or checkpoint. Model the work as sequential tasks:
