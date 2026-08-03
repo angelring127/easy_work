@@ -845,8 +845,8 @@
     "semantic_hash": "4932b8a96510d4e279acebb864d60059"
   },
   "src/components/schedule/week-grid.tsx": {
-    "mtime": 1785746002.1973107,
-    "ast_hash": "65a827fd9645ec17bbce9f5d2009c427",
+    "mtime": 1785746749.204278,
+    "ast_hash": "027db9d2c5232854fba4bb0dee703bce",
     "semantic_hash": ""
   },
   "src/components/schedule/work-item-role-manager-example.tsx": {
@@ -1880,8 +1880,8 @@
     "semantic_hash": ""
   },
   "docs/schedule-coverage-visual-spec.md": {
-    "mtime": 1785745987.2478046,
-    "ast_hash": "c7c4ee6c0db8d608ae6d752ffaa29437",
+    "mtime": 1785746743.171722,
+    "ast_hash": "6c085700788d1170b95387389baad982",
     "semantic_hash": ""
   }
 }

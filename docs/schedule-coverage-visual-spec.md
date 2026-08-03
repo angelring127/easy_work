@@ -44,6 +44,9 @@ show exactly when each gap occurs in the day-detail dialog.
   when business hours are available. It falls back to the earliest warning
   start through the latest warning end.
 - Every timeline band shows its exact start and end time.
+- If a band is too narrow to hold that time, it uses a number linked to a
+  visible label directly below the timeline that shows the segment name and
+  exact start/end time.
 - A legend and accessible text distinguish unassigned from partially staffed
   bands without relying on color alone.
 - All new user-facing text is available in `ko`, `en`, and `ja`.
@@ -53,6 +56,7 @@ show exactly when each gap occurs in the day-detail dialog.
 - A single warning still fills a valid timeline range.
 - A zero-length or malformed range does not divide by zero.
 - A gap between warning segments remains visually neutral.
+- A very short warning remains identifiable without truncating its exact time.
 
 ## Test method
 

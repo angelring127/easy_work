@@ -1833,7 +1833,7 @@ export function WeekGrid({
                       role="list"
                       aria-label={t("schedule.coverageTimelineTitle", locale)}
                     >
-                      {selectedCoverageDay.warnings.map((warning) => {
+                      {selectedCoverageDay.warnings.map((warning, index) => {
                         const isUnassigned =
                           warning.assignedHeadcount === 0;
                         const start = formatTimeFromMinutes(warning.startMin);
@@ -1846,6 +1846,10 @@ export function WeekGrid({
                           (Math.max(warning.endMin - warning.startMin, 1) /
                             timelineDuration) *
                           100;
+                        const bandLabel =
+                          width >= 24
+                            ? `${index + 1} · ${start}–${end}`
+                            : `${index + 1}`;
 
                         return (
                           <div
@@ -1868,7 +1872,7 @@ export function WeekGrid({
                                 required: warning.requiredHeadcount,
                               }
                             )}
-                            className={`absolute inset-y-0 flex min-w-0 items-center justify-center border-x px-1 ${
+                            className={`absolute inset-y-0 flex min-w-0 items-center justify-center overflow-hidden border-x px-1 ${
                               isUnassigned
                                 ? "border-red-400 bg-red-200 text-red-950"
                                 : "border-amber-400 bg-amber-200 text-amber-950"
@@ -1878,8 +1882,8 @@ export function WeekGrid({
                               isUnassigned ? "unassigned" : "partial"
                             }
                           >
-                            <span className="truncate text-[10px] font-semibold tabular-nums sm:text-xs">
-                              {start}–{end}
+                            <span className="whitespace-nowrap text-[10px] font-semibold tabular-nums sm:text-xs">
+                              {bandLabel}
                             </span>
                           </div>
                         );
@@ -1888,6 +1892,36 @@ export function WeekGrid({
                     <div className="flex justify-between text-[10px] tabular-nums text-muted-foreground sm:text-xs">
                       <span>{formatTimeFromMinutes(timelineStart)}</span>
                       <span>{formatTimeFromMinutes(timelineEnd)}</span>
+                    </div>
+                    <div className="grid gap-1.5 pt-1 sm:grid-cols-2">
+                      {selectedCoverageDay.warnings.map((warning, index) => {
+                        const isUnassigned =
+                          warning.assignedHeadcount === 0;
+                        return (
+                          <div
+                            key={warning.segmentId}
+                            className="flex min-w-0 items-center gap-2 text-xs"
+                          >
+                            <span
+                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border text-[10px] font-bold ${
+                                isUnassigned
+                                  ? "border-red-400 bg-red-200 text-red-950"
+                                  : "border-amber-400 bg-amber-200 text-amber-950"
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {index + 1}
+                            </span>
+                            <span className="min-w-0 truncate font-medium">
+                              {warning.segmentName}
+                            </span>
+                            <span className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
+                              {formatTimeFromMinutes(warning.startMin)}–
+                              {formatTimeFromMinutes(warning.endMin)}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );

@@ -17866,7 +17866,7 @@
       "label": "Edge cases",
       "file_type": "document",
       "source_file": "docs/schedule-coverage-visual-spec.md",
-      "source_location": "L51",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "docs_schedule_coverage_visual_spec_edge_cases",
       "community": 135,
@@ -17877,7 +17877,7 @@
       "label": "Test method",
       "file_type": "document",
       "source_file": "docs/schedule-coverage-visual-spec.md",
-      "source_location": "L57",
+      "source_location": "L61",
       "_origin": "ast",
       "id": "docs_schedule_coverage_visual_spec_test_method",
       "community": 135,
@@ -72564,7 +72564,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/schedule-coverage-visual-spec.md",
-      "source_location": "L51",
+      "source_location": "L54",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_schedule_coverage_visual_spec_schedule_coverage_visual_clarification",
@@ -72608,7 +72608,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/schedule-coverage-visual-spec.md",
-      "source_location": "L57",
+      "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_schedule_coverage_visual_spec_schedule_coverage_visual_clarification",
@@ -74339,5 +74339,5 @@
       "source_file": ".playwright-mcp/tablet-schedule-view.png"
     }
   ],
-  "built_at_commit": "01ffb51ccfca76b8fba153194e8442a7c41798fa"
+  "built_at_commit": "fc7db27ab460027daea55056da9a6f77d0fb727d"
 }
