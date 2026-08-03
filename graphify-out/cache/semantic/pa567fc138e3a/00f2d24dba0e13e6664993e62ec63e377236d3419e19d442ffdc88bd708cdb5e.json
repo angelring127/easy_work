@@ -1,0 +1,1 @@
+{"nodes": [{"id": "_codex_skills_graphify_references_hooks_post_commit_sync", "label": "Post-Commit Graph Synchronization", "file_type": "concept", "source_file": ".codex/skills/graphify/references/hooks.md", "source_location": "## For git commit hook", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}
