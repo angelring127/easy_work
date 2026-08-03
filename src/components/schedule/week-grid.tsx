@@ -1369,25 +1369,10 @@ export function WeekGrid({
                   </div>
                 {weekDays.map((day, index) => {
                   const { morning, afternoon } = getShiftCounts(day);
-                  const dayCoverage = coverageByDate.get(getDateKey(day));
-                  const hasCoverageWarning = Boolean(
-                    dayCoverage && dayCoverage.warnings.length > 0
-                  );
-                  const isUnassigned = Boolean(
-                    dayCoverage?.warnings.some(
-                      (warning) => warning.assignedHeadcount === 0
-                    )
-                  );
                   return (
                     <div
                       key={index}
-                      className={`min-w-0 md:w-auto p-px md:p-2 text-center border rounded-sm md:rounded-md ${
-                        hasCoverageWarning
-                          ? isUnassigned
-                            ? "border-red-200 bg-red-50/50"
-                            : "border-amber-200 bg-amber-50/50"
-                          : "bg-muted/30"
-                      }`}
+                      className="min-w-0 bg-muted/30 p-px text-center border rounded-sm md:w-auto md:p-2 md:rounded-md"
                     >
                       <div className="flex flex-col gap-px">
                         <div className="text-[9px] md:text-xs text-blue-600 font-medium">
@@ -1482,15 +1467,6 @@ export function WeekGrid({
                     const userPreferredDaysSet = userPreferredDays.get(user.id);
                     const isPreferredDay =
                       userPreferredDaysSet?.has(dayOfWeek) || false;
-                    const dayCoverage = coverageByDate.get(dayStr);
-                    const hasCoverageWarning = Boolean(
-                      dayCoverage && dayCoverage.warnings.length > 0
-                    );
-                    const isUnassignedCoverage = Boolean(
-                      dayCoverage?.warnings.some(
-                        (warning) => warning.assignedHeadcount === 0
-                      )
-                    );
 
                     return (
                       <div
@@ -1501,11 +1477,7 @@ export function WeekGrid({
                             isSelected
                               ? "bg-primary/10 border-primary"
                               : isBusinessDay
-                              ? hasCoverageWarning
-                                ? isUnassignedCoverage
-                                  ? "border-red-200 bg-red-50/30 hover:bg-red-50/50"
-                                  : "border-amber-200 bg-amber-50/30 hover:bg-amber-50/50"
-                                : "bg-background hover:bg-muted/50"
+                              ? "bg-background hover:bg-muted/50"
                               : "bg-muted/20"
                           }
                           ${isUnavailable ? "bg-red-50 border-red-200" : ""}
@@ -1779,6 +1751,149 @@ export function WeekGrid({
               );
             })}
           </div>
+
+          {selectedCoverageDay && selectedCoverageDay.warnings.length > 0 && (
+            <section
+              className="space-y-3 rounded-md border bg-muted/20 p-3"
+              aria-labelledby="coverage-timeline-title"
+              data-testid="coverage-timeline"
+            >
+              <div className="space-y-1">
+                <h3
+                  id="coverage-timeline-title"
+                  className="text-sm font-semibold"
+                >
+                  {t("schedule.coverageTimelineTitle", locale)}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {t("schedule.coverageTimelineDescription", locale)}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-2.5 w-2.5 rounded-sm border border-red-400 bg-red-200"
+                    aria-hidden="true"
+                  />
+                  {t("schedule.coverageUnassignedStatus", locale)}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-2.5 w-2.5 rounded-sm border border-amber-400 bg-amber-200"
+                    aria-hidden="true"
+                  />
+                  {t("schedule.coveragePartialStatus", locale)}
+                </span>
+              </div>
+
+              {(() => {
+                const warningStart = Math.min(
+                  ...selectedCoverageDay.warnings.map(
+                    (warning) => warning.startMin
+                  )
+                );
+                const warningEnd = Math.max(
+                  ...selectedCoverageDay.warnings.map(
+                    (warning) => warning.endMin
+                  )
+                );
+                const selectedBusinessHour = businessHours.find(
+                  (businessHour) =>
+                    businessHour.weekday ===
+                    getLocalWeekday(selectedCoverageDay.date)
+                );
+                const businessClose =
+                  selectedBusinessHour?.close_min === 0
+                    ? 1440
+                    : selectedBusinessHour?.close_min;
+                let timelineStart = warningStart;
+                let timelineEnd = warningEnd;
+
+                if (
+                  selectedBusinessHour &&
+                  businessClose !== undefined &&
+                  selectedBusinessHour.open_min < businessClose
+                ) {
+                  timelineStart = Math.min(
+                    selectedBusinessHour.open_min,
+                    warningStart
+                  );
+                  timelineEnd = Math.max(businessClose, warningEnd);
+                }
+                const timelineDuration = Math.max(
+                  timelineEnd - timelineStart,
+                  1
+                );
+
+                return (
+                  <div className="space-y-1.5">
+                    <div
+                      className="relative h-12 overflow-hidden rounded-md border bg-background"
+                      role="list"
+                      aria-label={t("schedule.coverageTimelineTitle", locale)}
+                    >
+                      {selectedCoverageDay.warnings.map((warning) => {
+                        const isUnassigned =
+                          warning.assignedHeadcount === 0;
+                        const start = formatTimeFromMinutes(warning.startMin);
+                        const end = formatTimeFromMinutes(warning.endMin);
+                        const left =
+                          ((warning.startMin - timelineStart) /
+                            timelineDuration) *
+                          100;
+                        const width =
+                          (Math.max(warning.endMin - warning.startMin, 1) /
+                            timelineDuration) *
+                          100;
+
+                        return (
+                          <div
+                            key={warning.segmentId}
+                            role="listitem"
+                            aria-label={t(
+                              "schedule.coverageTimelineSegmentLabel",
+                              locale,
+                              {
+                                name: warning.segmentName,
+                                start,
+                                end,
+                                status: t(
+                                  isUnassigned
+                                    ? "schedule.coverageUnassignedStatus"
+                                    : "schedule.coveragePartialStatus",
+                                  locale
+                                ),
+                                assigned: warning.assignedHeadcount,
+                                required: warning.requiredHeadcount,
+                              }
+                            )}
+                            className={`absolute inset-y-0 flex min-w-0 items-center justify-center border-x px-1 ${
+                              isUnassigned
+                                ? "border-red-400 bg-red-200 text-red-950"
+                                : "border-amber-400 bg-amber-200 text-amber-950"
+                            }`}
+                            style={{ left: `${left}%`, width: `${width}%` }}
+                            data-coverage-status={
+                              isUnassigned ? "unassigned" : "partial"
+                            }
+                          >
+                            <span className="truncate text-[10px] font-semibold tabular-nums sm:text-xs">
+                              {start}–{end}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="flex justify-between text-[10px] tabular-nums text-muted-foreground sm:text-xs">
+                      <span>{formatTimeFromMinutes(timelineStart)}</span>
+                      <span>{formatTimeFromMinutes(timelineEnd)}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </section>
+          )}
         </DialogContent>
       </Dialog>
 

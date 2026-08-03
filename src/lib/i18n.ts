@@ -1349,6 +1349,11 @@ const translations = {
     "schedule.coveragePartialStatus": "일부 부족",
     "schedule.coverageHeadcount": "필요 {required}명 중 {assigned}명 배정",
     "schedule.coverageMissingRoles": "부족 직무: {roles}",
+    "schedule.coverageTimelineTitle": "시간대별 인력 부족",
+    "schedule.coverageTimelineDescription":
+      "색상 구간과 시간 라벨로 부족한 시간대를 확인하세요.",
+    "schedule.coverageTimelineSegmentLabel":
+      "{name}, {start}–{end}: {status}, 필요 {required}명 중 {assigned}명 배정",
     "schedule.coverageLoadErrorTitle": "인력 충족 상태를 확인하지 못했습니다",
     "schedule.coverageLoadErrorDescription":
       "페이지를 새로고침한 후 경고 상태를 다시 확인하세요.",
@@ -2719,6 +2724,11 @@ const translations = {
     "schedule.coverageHeadcount":
       "Assigned {assigned} of {required} required staff",
     "schedule.coverageMissingRoles": "Missing roles: {roles}",
+    "schedule.coverageTimelineTitle": "Staffing gaps by time",
+    "schedule.coverageTimelineDescription":
+      "Use the colored bands and time labels to locate each staffing gap.",
+    "schedule.coverageTimelineSegmentLabel":
+      "{name}, {start}–{end}: {status}, assigned {assigned} of {required}",
     "schedule.coverageLoadErrorTitle": "Staffing coverage could not be checked",
     "schedule.coverageLoadErrorDescription":
       "Refresh the page and review the warning status again.",
@@ -4163,6 +4173,11 @@ const translations = {
     "schedule.coveragePartialStatus": "一部不足",
     "schedule.coverageHeadcount": "必要{required}名のうち{assigned}名を割当",
     "schedule.coverageMissingRoles": "不足役割: {roles}",
+    "schedule.coverageTimelineTitle": "時間帯別の人員不足",
+    "schedule.coverageTimelineDescription":
+      "色の区間と時刻ラベルで人員不足の時間帯を確認できます。",
+    "schedule.coverageTimelineSegmentLabel":
+      "{name}、{start}–{end}: {status}、必要{required}名のうち{assigned}名を割当",
     "schedule.coverageLoadErrorTitle": "人員充足状況を確認できませんでした",
     "schedule.coverageLoadErrorDescription":
       "ページを再読み込みして、警告状態をもう一度確認してください。",

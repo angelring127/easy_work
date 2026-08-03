@@ -210,19 +210,19 @@
     "semantic_hash": "c56b5f3c12f777a86e2513f45daab56a"
   },
   "public/locales/en/common.json": {
-    "mtime": 1785547491.2220547,
-    "ast_hash": "fe159375f4f1c2602a59a588c2ec9d99",
-    "semantic_hash": "fe159375f4f1c2602a59a588c2ec9d99"
+    "mtime": 1785745814.240146,
+    "ast_hash": "0a23dd66711599df24c5340c4ef7de61",
+    "semantic_hash": ""
   },
   "public/locales/ja/common.json": {
-    "mtime": 1785547491.3383098,
-    "ast_hash": "7408ab0339264df344a3c1713ef84a12",
-    "semantic_hash": "7408ab0339264df344a3c1713ef84a12"
+    "mtime": 1785745814.2407224,
+    "ast_hash": "85b1f0c38475e6aec0f22cd2aa5e9d2d",
+    "semantic_hash": ""
   },
   "public/locales/ko/common.json": {
-    "mtime": 1785547491.0958166,
-    "ast_hash": "4ae3fcb48d26b8c8aef179f32da2fe01",
-    "semantic_hash": "4ae3fcb48d26b8c8aef179f32da2fe01"
+    "mtime": 1785745814.2404556,
+    "ast_hash": "39e7edfbf56df2d2d9fdc6bce813ea22",
+    "semantic_hash": ""
   },
   "scripts/provision-admin.ts": {
     "mtime": 1781663229.3453162,
@@ -845,9 +845,9 @@
     "semantic_hash": "4932b8a96510d4e279acebb864d60059"
   },
   "src/components/schedule/week-grid.tsx": {
-    "mtime": 1785547592.1150239,
-    "ast_hash": "fd60dc46f77cd2990793c0d6f6a216a1",
-    "semantic_hash": "fd60dc46f77cd2990793c0d6f6a216a1"
+    "mtime": 1785746002.1973107,
+    "ast_hash": "65a827fd9645ec17bbce9f5d2009c427",
+    "semantic_hash": ""
   },
   "src/components/schedule/work-item-role-manager-example.tsx": {
     "mtime": 1781663229.3609445,
@@ -1145,9 +1145,9 @@
     "semantic_hash": "253f7e222fa184a419ef01e6236414d0"
   },
   "src/lib/i18n.ts": {
-    "mtime": 1785547490.9681695,
-    "ast_hash": "08dc356fa78cbd670d74400bf4389dcb",
-    "semantic_hash": "08dc356fa78cbd670d74400bf4389dcb"
+    "mtime": 1785745814.2397885,
+    "ast_hash": "7009c087a7f605f105d0937fc2e67c2f",
+    "semantic_hash": ""
   },
   "src/lib/locale-request.ts": {
     "mtime": 1781663229.36607,
@@ -1877,6 +1877,11 @@
   ".codex/skills/implementation-review-workflow/scripts/test-review-guard.py": {
     "mtime": 1785744810.7156093,
     "ast_hash": "b2e718d2ef0d0dd22967bc6b3046b5bd",
+    "semantic_hash": ""
+  },
+  "docs/schedule-coverage-visual-spec.md": {
+    "mtime": 1785745987.2478046,
+    "ast_hash": "c7c4ee6c0db8d608ae6d752ffaa29437",
     "semantic_hash": ""
   }
 }

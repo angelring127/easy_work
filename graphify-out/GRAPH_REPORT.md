@@ -1,16 +1,16 @@
 # Graph Report - easy_work  (2026-08-03)
 
 ## Corpus Check
-- 367 files · ~238,449 words
+- 368 files · ~258,863 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1758 nodes · 4638 edges · 133 communities (90 shown, 43 thin omitted)
+- 1767 nodes · 4646 edges · 144 communities (100 shown, 44 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 52 edges (avg confidence: 0.75)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `26e8c7eb`
+- Built from commit: `01ffb51c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,19 +20,19 @@
 - anomalies/page.tsx
 - createClient
 - types/auth.ts
-- invitations/accept/route.ts
+- isValidLocale
 - devDependencies
 - auth/middleware.ts
-- createPureClient
+- cross-store.ts
 - auto-assign/route.ts
-- schedule/page.tsx
-- useToast
+- Locale
+- i18n-config.ts
 - t
-- [id]/users/page.tsx
+- button.tsx
 - AI 에이전트 구현·검증 운영 가이드
 - withAuth
 - compilerOptions
-- admin.ts
+- job-roles.ts
 - LoginPage
 - test-data-factory.ts
 - getAdminClient
@@ -40,9 +40,9 @@
 - InvitationPage
 - signin-form.tsx
 - availability/route.ts
-- store-context.tsx
+- providers.tsx
 - lib/schedule/operating-patterns.ts
-- auth-context.tsx
+- types.ts
 - Automatic Schedule Assignment Engine
 - Schedule Management
 - auto-schedule-settings/route.ts
@@ -54,11 +54,11 @@
 - store-switcher.tsx
 - platform-admin.ts
 - 스케줄 관리
-- isValidLocale
-- i18n.ts
+- role-coverage.ts
+- week-grid.tsx
 - api-helpers.ts
 - InviteAcceptPage
-- env.ts
+- resend/route.ts
 - use-toast.ts
 - StoreCreatePage
 - StoreListPage
@@ -83,12 +83,12 @@
 - invite-templates.ts
 - permission-guard.tsx
 - toast.tsx
-- getAdminOverview
+- createPureClient
 - test-mobile-week-grid.js
 - E2E Testing Implementation Progress
 - playwright-test
 - EasyNext Logo Asset
-- Locale
+- [id]/users/page.tsx
 - Supabase Environment Setup
 - send-invite.ts
 - Implementation Review Workflow
@@ -127,7 +127,7 @@
 - zustand
 - postcss.config.mjs
 - Specs Directory
-- autoprefixer
+- i18n.ts
 - store-holidays/route.ts
 - start-claude-review.sh
 - validate-review-inputs.sh
@@ -137,8 +137,19 @@
 - @radix-ui/react-checkbox
 - @radix-ui/react-separator
 - @types/nodemailer
-- weekday-preferences.ts
+- sheet.tsx
 - es-toolkit
+- auth-context.tsx
+- SessionManager
+- Schedule coverage visual clarification
+- store-context.tsx
+- staffing-targets/route.ts
+- store-business-hours/route.ts
+- test.ts
+- staff-limits.ts
+- UserProfile
+- temporary-assign/route.ts
+- @radix-ui/react-dialog
 
 ## God Nodes (most connected - your core abstractions)
 1. `t()` - 170 edges
@@ -177,79 +188,79 @@
 - **Weekly Schedule Grid Composition** — playwright_mcp_tablet_schedule_view_week_grid, playwright_mcp_tablet_schedule_view_staffing_counts, playwright_mcp_tablet_schedule_view_master_administrator, playwright_mcp_tablet_schedule_view_empty_day_cells [EXTRACTED 1.00]
 - **Schedule Management Controls** — playwright_mcp_tablet_schedule_view_export_action, playwright_mcp_tablet_schedule_view_advanced_settings, playwright_mcp_tablet_schedule_view_week_navigation, playwright_mcp_tablet_schedule_view_view_tabs [EXTRACTED 1.00]
 
-## Communities (133 total, 43 thin omitted)
+## Communities (144 total, 44 thin omitted)
 
 ### Community 0 - "service.ts"
-Cohesion: 0.18
-Nodes (16): AdminAuditLogItem, AdminQueryOptions, AdminStoreItem, AnomalyDraft, detectAnomalies(), FAIL_STATUSES, getDefaultDateRange(), getPreviousPeriodRange() (+8 more)
+Cohesion: 0.15
+Nodes (20): AdminAuditLogItem, AdminOverviewData, AdminQueryOptions, AdminStoreItem, AnomalyDraft, detectAnomalies(), FAIL_STATUSES, getDefaultDateRange() (+12 more)
 
 ### Community 1 - "use-permissions.ts"
 Cohesion: 0.29
 Nodes (14): UserRoleManager(), canChangeUserRole(), checkAllPermissions(), checkAnyPermission(), checkUserPermission(), getMinimumRoleForPermission(), getRoleDisplayName(), getRoleLevel() (+6 more)
 
 ### Community 2 - "anomalies/page.tsx"
-Cohesion: 0.10
-Nodes (52): AdminAnomaliesPage(), getSeverityTone(), getStatusTone(), AdminLogsPage(), getSeverityTone(), AdminOverviewPage(), useOverviewUrl(), AdminStoresPage() (+44 more)
+Cohesion: 0.07
+Nodes (68): AdminAnomaliesPage(), getSeverityTone(), getStatusTone(), AdminLogsPage(), getSeverityTone(), AdminOverviewPage(), useOverviewUrl(), AdminStoresPage() (+60 more)
 
 ### Community 3 - "createClient"
-Cohesion: 0.05
-Nodes (56): GET(), DELETE(), PATCH(), PatchSchema, GET(), POST(), DELETE(), DELETE() (+48 more)
+Cohesion: 0.08
+Nodes (32): GET(), DELETE(), PATCH(), PatchSchema, GET(), POST(), CopyWeekSchema, POST() (+24 more)
 
 ### Community 4 - "types/auth.ts"
-Cohesion: 0.16
-Nodes (17): createSignUpSchema(), POST(), RoleBadge(), RoleBadgeProps, UserRoleManagerProps, UserRoleTableProps, MobileNav(), MobileNavProps (+9 more)
+Cohesion: 0.17
+Nodes (13): POST, promoteToMaster(), POST, updateUserRole(), RoleBadgeProps, MobileNav(), MobileNavProps, ResponsiveHeaderProps (+5 more)
 
-### Community 5 - "invitations/accept/route.ts"
-Cohesion: 0.70
-Nodes (4): acceptInvitation(), createAcceptInvitationSchema(), POST(), resolveLocale()
+### Community 5 - "isValidLocale"
+Cohesion: 0.14
+Nodes (18): POST(), resolveLocale(), POST(), resolveLocale(), acceptInvitation(), createAcceptInvitationSchema(), POST(), resolveLocale() (+10 more)
 
 ### Community 6 - "devDependencies"
 Cohesion: 0.04
 Nodes (47): dotenv, eslint, eslint-config-next, @eslint/eslintrc, devDependencies, dotenv, eslint, eslint-config-next (+39 more)
 
 ### Community 7 - "auth/middleware.ts"
-Cohesion: 0.10
-Nodes (30): changePassword(), ChangePasswordRequest, changePasswordSchema, POST(), GET, POST, promoteToMaster(), POST (+22 more)
+Cohesion: 0.12
+Nodes (28): changePassword(), ChangePasswordRequest, changePasswordSchema, POST(), GET, cancelInvite(), DELETE(), GET() (+20 more)
 
-### Community 8 - "createPureClient"
-Cohesion: 0.11
-Nodes (38): PATCH(), UpdateAssignmentSchema, CreateAssignmentSchema, formatMinutesToTime(), GET(), POST(), NOTE: GET 파라미터는 느슨하게 처리 (유효하지 않으면 이후에서 가드), UpdateAssignmentSchema (+30 more)
+### Community 8 - "cross-store.ts"
+Cohesion: 0.09
+Nodes (39): DELETE(), PATCH(), UpdateAssignmentSchema, CreateAssignmentSchema, DELETE(), formatMinutesToTime(), GET(), POST() (+31 more)
 
 ### Community 9 - "auto-assign/route.ts"
-Cohesion: 0.11
-Nodes (32): addDays(), AssignmentLike, assignmentPaidMinutes(), Candidate, CandidateEvaluation, ConditionKey, defaultConditionPriorities, getDates() (+24 more)
-
-### Community 10 - "schedule/page.tsx"
-Cohesion: 0.06
-Nodes (56): BusinessHour, dateLocales, TODO: 배정 상세 보기 또는 편집 다이얼로그 열기, TODO: 출근 불가 상태 변경 API 호출, ScheduleAssignment, UserAvailability, AnalyticsData, AnalyticsUserHours (+48 more)
-
-### Community 11 - "useToast"
 Cohesion: 0.10
-Nodes (46): InviteErrorPage(), BreakRulesEditor(), HolidaysEditor(), StoreData, StoreData, ResponsiveHeader(), RolesEditor(), StoreJobRole (+38 more)
+Nodes (34): addDays(), AssignmentLike, assignmentPaidMinutes(), Candidate, CandidateEvaluation, ConditionKey, defaultConditionPriorities, getDates() (+26 more)
+
+### Community 10 - "Locale"
+Cohesion: 0.08
+Nodes (44): BusinessHour, dateLocales, TODO: 배정 상세 보기 또는 편집 다이얼로그 열기, TODO: 출근 불가 상태 변경 API 호출, ScheduleAssignment, UserAvailability, AnalyticsData, AnalyticsUserHours (+36 more)
+
+### Community 11 - "i18n-config.ts"
+Cohesion: 0.14
+Nodes (23): SignupCompletePage(), VerifyEmailPage(), SignUpPage(), UserRoleTable(), WorkItemRoleManagerExampleProps, Card, CardContent, CardDescription (+15 more)
 
 ### Community 12 - "t"
-Cohesion: 0.15
-Nodes (31): AdminSignInContent(), SignupCompletePage(), VerifyEmailPage(), AnalyticsPage(), DashboardPage(), SetupPasswordPage(), VerifyEmailPage(), SignInContent() (+23 more)
+Cohesion: 0.10
+Nodes (52): AdminSignInContent(), AnalyticsPage(), DashboardPage(), InviteErrorPage(), SetupPasswordPage(), SetupPasswordPage(), VerifyEmailPage(), SignInContent() (+44 more)
 
-### Community 13 - "[id]/users/page.tsx"
+### Community 13 - "button.tsx"
 Cohesion: 0.11
-Nodes (32): ProfilePageProps, UserProfile, UserManagementPageProps, UserDetail, dateLocales, StoreUser, toMessage(), UserAvailability (+24 more)
+Nodes (28): issueKeys, formatTime(), OperatingPatternJobRole, OperatingPatternSegmentEditor(), parseTime(), Segment, OperatingPatternWeekdaySelector(), weekdayKeys (+20 more)
 
 ### Community 14 - "AI 에이전트 구현·검증 운영 가이드"
 Cohesion: 0.08
 Nodes (24): 1. 목적, 2.1 요구사항을 단일 문서로 관리한다, 2.2 검증자는 구현자의 사고 과정을 전달받지 않는다, 2.3 검증자는 첫 단계에서 코드를 수정하지 않는다, 2.4 검증 결과를 무조건 수용하지 않는다, 2. 기본 원칙, 3. 권장 작업 흐름, 4. 검증 결과 형식 (+16 more)
 
 ### Community 15 - "withAuth"
-Cohesion: 0.10
-Nodes (28): GET(), getSecureStoreMembers(), assignTemporaryWork(), POST(), temporaryAssignmentSchema, grantRoleSchema, grantUserRole(), POST() (+20 more)
+Cohesion: 0.12
+Nodes (25): GET(), getSecureStoreMembers(), grantRoleSchema, grantUserRole(), POST(), POST(), revokeRoleSchema, revokeUserRole() (+17 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.07
 Nodes (29): dom, dom.iterable, esnext, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules, **/*.ts (+21 more)
 
-### Community 17 - "admin.ts"
-Cohesion: 0.12
-Nodes (18): AdminOverviewData, AdminUserItem, AdminActor, AdminAnomaliesData, AdminApiResponse, AdminAuditLogItem, AdminAuditLogsData, AdminKpiSummary (+10 more)
+### Community 17 - "job-roles.ts"
+Cohesion: 0.16
+Nodes (14): DELETE(), PATCH(), GET(), POST(), DELETE(), GET(), POST(), StoreJobRoleInput (+6 more)
 
 ### Community 18 - "LoginPage"
 Cohesion: 0.09
@@ -257,35 +268,35 @@ Nodes (6): AuthFixtures, loginAs(), test, DashboardPage, LoginPage, SignupPage
 
 ### Community 19 - "test-data-factory.ts"
 Cohesion: 0.12
-Nodes (21): StoreFixtures, test, TestStore, EmailInviteData, GuestInviteData, ImportInviteData, deleteInvitationViaDB(), getInvitationTokenFromDB() (+13 more)
+Nodes (22): StoreFixtures, test, TestStore, EmailInviteData, GuestInviteData, ImportInviteData, deleteInvitationViaDB(), getInvitationTokenFromDB() (+14 more)
 
 ### Community 20 - "getAdminClient"
-Cohesion: 0.20
-Nodes (19): test, cleanup(), TEST_USERS, seedTestUsers(), TEST_USERS, cleanupTestStores(), deleteStoreViaDB(), addUserToStore() (+11 more)
+Cohesion: 0.21
+Nodes (18): test, cleanup(), TEST_USERS, seedTestUsers(), TEST_USERS, cleanupTestStores(), deleteStoreViaDB(), addUserToStore() (+10 more)
 
 ### Community 21 - "dashboard/overview/route.ts"
 Cohesion: 0.10
 Nodes (24): AssignmentRow, dateSchema, desiredWeeklyHours(), firstRelation(), GET(), getDates(), includedStatuses, managerRoles (+16 more)
 
 ### Community 23 - "signin-form.tsx"
-Cohesion: 0.13
-Nodes (23): POST(), resolveLocale(), FormControl, FormDescription, FormField(), FormFieldContext, FormFieldContextValue, FormItem (+15 more)
+Cohesion: 0.16
+Nodes (20): FormControl, FormDescription, FormField(), FormFieldContext, FormFieldContextValue, FormItem, FormItemContext, FormItemContextValue (+12 more)
 
 ### Community 24 - "availability/route.ts"
 Cohesion: 0.43
 Nodes (6): checkManagerPermission(), CreateAvailabilitySchema, DELETE(), GET(), POST(), NOTE: GET 파라미터는 느슨하게 처리
 
-### Community 25 - "store-context.tsx"
-Cohesion: 0.12
-Nodes (15): geistMono, geistSans, metadata, Providers(), ProvidersProps, queryClient, Toaster(), StoreContext (+7 more)
+### Community 25 - "providers.tsx"
+Cohesion: 0.22
+Nodes (7): geistMono, geistSans, metadata, Providers(), ProvidersProps, queryClient, StoreProvider()
 
 ### Community 26 - "lib/schedule/operating-patterns.ts"
 Cohesion: 0.12
 Nodes (19): coverageFixMigrationSql, coverageFixMigrationUrl, initialResetMigrationSql, initialResetMigrationUrl, normalizedResetMigrationSql, operatingSegments, workItems, calculateWorkItemOverflowMinutes() (+11 more)
 
-### Community 27 - "auth-context.tsx"
-Cohesion: 0.06
-Nodes (38): GET(), AuthCallbackPage(), AcceptInvitationPage(), AcceptInvitationPageProps, SetupPasswordPage(), AuthContext, AuthProvider(), getLocaleFromPathname() (+30 more)
+### Community 27 - "types.ts"
+Cohesion: 0.10
+Nodes (20): BusinessHours, ChatPolicy, ContactInfo, CreateInvitationRequest, DaySchedule, Enums, Functions, Invitation (+12 more)
 
 ### Community 28 - "Automatic Schedule Assignment Engine"
 Cohesion: 0.12
@@ -296,16 +307,16 @@ Cohesion: 0.11
 Nodes (19): Active Week View, Advanced Schedule Settings, Authenticated Test Master User, Empty Daily Schedule Cells, English Locale, Schedule Export Action, Horizontally Overflowing Week Grid, Master Administrator Schedule Row (+11 more)
 
 ### Community 30 - "auto-schedule-settings/route.ts"
-Cohesion: 0.19
-Nodes (16): canManageAutoScheduleSettings(), conditionKeys, conditionPrioritySchema, defaultConditionPriorities, GET(), getAuthUserNames(), getErrorMessage(), getSettings() (+8 more)
+Cohesion: 0.18
+Nodes (17): canManageAutoScheduleSettings(), conditionKeys, conditionPrioritySchema, defaultConditionPriorities, GET(), getAuthUserNames(), getErrorMessage(), getSettings() (+9 more)
 
 ### Community 31 - "normalizeRangeQuery"
-Cohesion: 0.19
-Nodes (13): GET, handleGetAnomalies(), GET, handleGetAuditLogs(), GET, handleGetStores(), getAdminAnomalies(), getAdminAuditLogs() (+5 more)
+Cohesion: 0.17
+Nodes (14): GET, handleGetAnomalies(), GET, handleGetAuditLogs(), GET, handleGetOverview(), GET, handleGetStores() (+6 more)
 
 ### Community 32 - "assignment-ranking-granvile.test.ts"
-Cohesion: 0.14
-Nodes (17): calculateDesiredDailyHoursFitScore(), calculateDesiredWeeklyOverflowMinutes(), calculateFutureCoverageClosureRisk(), calculateFutureCoverageGain(), compareOperatingAssignmentChoices(), Candidate, candidates, segments (+9 more)
+Cohesion: 0.19
+Nodes (14): calculateDesiredDailyHoursFitScore(), calculateDesiredWeeklyHoursScore(), calculateDesiredWeeklyOverflowMinutes(), calculateFutureCoverageClosureRisk(), calculateFutureCoverageGain(), compareOperatingAssignmentChoices(), Candidate, candidates (+6 more)
 
 ### Community 33 - "components.json"
 Cohesion: 0.12
@@ -320,40 +331,40 @@ Cohesion: 0.13
 Nodes (16): Incremental Folder Watcher, URL Corpus Ingestion, Graph Export Backends, Provenance-Aware Semantic Extraction, Cross-Repository Graph Merge, Post-Commit Graph Synchronization, Constrained Graph Vocabulary Expansion, Saved Query Feedback Loop (+8 more)
 
 ### Community 36 - "store-switcher.tsx"
-Cohesion: 0.19
-Nodes (11): DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut(), DropdownMenuSubContent (+3 more)
+Cohesion: 0.21
+Nodes (10): DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut(), DropdownMenuSubContent (+2 more)
 
 ### Community 37 - "platform-admin.ts"
-Cohesion: 0.21
-Nodes (12): GET, handleGetUsers(), getAdminUsers(), requirePlatformAdmin(), requirePlatformAdminWrite(), withPlatformAdminAuth(), canReadAdminConsole(), canWriteAdminConsole() (+4 more)
+Cohesion: 0.47
+Nodes (5): requirePlatformAdminWrite(), canReadAdminConsole(), canWriteAdminConsole(), PLATFORM_ADMIN_READ_ROLES, PLATFORM_ADMIN_WRITE_ROLES
 
 ### Community 38 - "스케줄 관리"
 Cohesion: 0.17
 Nodes (15): 운영 패턴 구현 계획, 요일 기반 운영 패턴 시스템, 미충족 시간 구간 경고, 운영 패턴 구현 Todo, Workeasy 시스템 기능 설명서, 한국어 영어 일본어 다국어 구조, 스케줄 관리, 교차 지점 기능 구현 체크리스트 (+7 more)
 
-### Community 39 - "isValidLocale"
-Cohesion: 0.11
-Nodes (26): POST(), resolveLocale(), cancelInvitation(), POST(), resolveLocale(), POST(), resendInvitation(), resolveLocale() (+18 more)
+### Community 39 - "role-coverage.ts"
+Cohesion: 0.22
+Nodes (13): AssignmentSchema, POST(), NOTE: フリーズチェックはシンプル化（厳密には勤務開始日時のタイムゾーン変換が必要）, resolveLocale(), calculateRoleCoverage(), formatRoleCoverageMessage(), getUserJobRoles(), getWorkItemRoleRequirements() (+5 more)
 
-### Community 40 - "i18n.ts"
-Cohesion: 0.08
-Nodes (28): issueKeys, formatTime(), OperatingPatternJobRole, OperatingPatternSegmentEditor(), parseTime(), Segment, OperatingPatternWeekdaySelector(), weekdayKeys (+20 more)
+### Community 40 - "week-grid.tsx"
+Cohesion: 0.11
+Nodes (22): BusinessHour, dateLocales, ScheduleAssignment, UserAvailability, WeekGridProps, StoreJobRole, WorkItemRoleRequirement, Alert (+14 more)
 
 ### Community 41 - "api-helpers.ts"
 Cohesion: 0.21
 Nodes (5): StoreData, cleanupTestInvitations(), CreateStoreResponse, GetInvitationsResponse, getStoreIdByNameFromDB()
 
-### Community 43 - "env.ts"
-Cohesion: 0.48
-Nodes (6): buildAbsoluteUrl(), getEmailVerificationRedirectUrl(), getSiteBaseUrl(), NormalizedSiteUrl, parseSiteUrl(), resolvePreferredSiteUrl()
+### Community 43 - "resend/route.ts"
+Cohesion: 0.25
+Nodes (11): createSignUpSchema(), POST(), POST(), resendInvitation(), resolveLocale(), buildAbsoluteUrl(), getEmailVerificationRedirectUrl(), getSiteBaseUrl() (+3 more)
 
 ### Community 44 - "use-toast.ts"
 Cohesion: 0.20
 Nodes (13): Action, ActionType, actionTypes, addToRemoveQueue(), dispatch(), genId(), listeners, memoryState (+5 more)
 
 ### Community 47 - "currency.ts"
-Cohesion: 0.17
-Nodes (14): getWeekdayName(), HoursEditor(), minutesToTime(), PoliciesEditor(), timeToMinutes(), convertCentsToCurrency(), convertCurrencyToCents(), CURRENCY_INFO (+6 more)
+Cohesion: 0.23
+Nodes (11): PoliciesEditor(), timeToMinutes(), convertCentsToCurrency(), convertCurrencyToCents(), CURRENCY_INFO, CurrencyInfo, CurrencyUnit, formatCurrency() (+3 more)
 
 ### Community 48 - "role-allocation.ts"
 Cohesion: 0.23
@@ -365,7 +376,7 @@ Nodes (12): English Localization, Master Administrator Role, Mobile Responsive L
 
 ### Community 50 - "dependencies"
 Cohesion: 0.18
-Nodes (11): class-variance-authority, next, dependencies, class-variance-authority, next, @radix-ui/react-avatar, @radix-ui/react-dialog, @radix-ui/react-slot (+3 more)
+Nodes (11): autoprefixer, class-variance-authority, next, dependencies, autoprefixer, class-variance-authority, next, @radix-ui/react-avatar (+3 more)
 
 ### Community 51 - "Workeasy Mobile Schedule Management Screen"
 Cohesion: 0.22
@@ -376,8 +387,8 @@ Cohesion: 0.22
 Nodes (11): Morning and Afternoon Availability, Horizontally Scrollable Mobile Grid, Export and Advanced Settings Actions, Schedule Management, Mobile Week Grid Scrolled Screenshot, Daily Shift Counts, Store Selector, Master Administrator User Role (+3 more)
 
 ### Community 53 - "overview.ts"
-Cohesion: 0.16
-Nodes (16): buildDashboardWeekOverview(), DashboardAssignmentInput, DashboardCoverageStatus, DashboardCoverageWarning, DashboardDaySummary, DashboardMemberInput, DashboardShift, DashboardWeekOverview (+8 more)
+Cohesion: 0.19
+Nodes (14): buildDashboardWeekOverview(), DashboardCoverageStatus, DashboardCoverageWarning, DashboardMemberInput, DashboardShift, DashboardWeekOverview, DashboardWorkloadSummary, getPaidMinutes() (+6 more)
 
 ### Community 54 - "Responsive Week Grid Validation"
 Cohesion: 0.22
@@ -429,15 +440,15 @@ Nodes (6): generateInviteEmailHTML(), generateInviteEmailSubject(), generateInvi
 
 ### Community 66 - "permission-guard.tsx"
 Cohesion: 0.18
-Nodes (9): AuthenticatedOnly(), PermissionGuard(), PermissionGuardProps, UnauthenticatedOnly(), CurrentUserRoleBadge(), useConditionalRender(), useRole(), AuthMiddlewareOptions (+1 more)
+Nodes (9): AuthenticatedOnly(), MasterOnly(), PermissionGuard(), PermissionGuardProps, UnauthenticatedOnly(), CurrentUserRoleBadge(), useConditionalRender(), useRole() (+1 more)
 
 ### Community 67 - "toast.tsx"
-Cohesion: 0.27
-Nodes (9): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+1 more)
-
-### Community 68 - "getAdminOverview"
 Cohesion: 0.24
-Nodes (9): GET, handleGetOverview(), ASSIGNMENT_DONE_STATUSES, buildTrendRows(), fetchAllAuthUsers(), getAdminOverview(), isActiveWithinDays(), safeParseDate() (+1 more)
+Nodes (10): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+2 more)
+
+### Community 68 - "createPureClient"
+Cohesion: 0.22
+Nodes (13): GET, handleGetUsers(), ASSIGNMENT_DONE_STATUSES, buildTrendRows(), fetchAllAuthUsers(), getAdminOverview(), getAdminUsers(), isActiveWithinDays() (+5 more)
 
 ### Community 69 - "test-mobile-week-grid.js"
 Cohesion: 0.40
@@ -455,9 +466,9 @@ Nodes (3): npx, playwright-test, run-test-mcp-server
 Cohesion: 0.67
 Nodes (4): Black Letter N Monogram, EasyNext Logo Asset, Round Cracker Motif, Warm Food-Inspired Branding
 
-### Community 73 - "Locale"
+### Community 73 - "[id]/users/page.tsx"
 Cohesion: 0.11
-Nodes (19): WorkHoursAnalyticsPanelProps, RolesEditorProps, BusinessHour, dateLocales, ScheduleAssignment, UserAvailability, WeekGrid(), WeekGridProps (+11 more)
+Nodes (28): ProfilePageProps, UserProfile, UserManagementPageProps, UserDetail, RoleBadge(), ResponsiveHeader(), BusinessHour, dateLocales (+20 more)
 
 ### Community 74 - "Supabase Environment Setup"
 Cohesion: 0.67
@@ -487,6 +498,10 @@ Nodes (6): handlePatchAnomaly(), PATCH(), updateSchema, parseAdminStatus(), upda
 Cohesion: 0.50
 Nodes (3): AccordionContent, AccordionItem, AccordionTrigger
 
+### Community 119 - "i18n.ts"
+Cohesion: 0.14
+Nodes (11): AuthCallbackPage(), AcceptInvitationPage(), AcceptInvitationPageProps, DEFAULT_LOCALE, LOCALE_NAMES, localeNames, locales, SUPPORTED_LOCALES (+3 more)
+
 ### Community 120 - "store-holidays/route.ts"
 Cohesion: 0.38
 Nodes (5): DELETE(), GET(), POST(), HolidayInput, HolidaySchema
@@ -499,29 +514,65 @@ Nodes (3): react, react, useFormField()
 Cohesion: 0.43
 Nodes (4): consume_wrapper_options(), git_subcommand(), segment_mutates(), strip_prefixes()
 
-### Community 131 - "weekday-preferences.ts"
-Cohesion: 0.50
-Nodes (3): groupLegacyUserWeekdayPreferences(), LegacyUserWeekdayPreferenceRow, UserWeekdayPreferenceMaps
+### Community 131 - "sheet.tsx"
+Cohesion: 0.17
+Nodes (13): AssignmentSheet(), DateActionSheet(), DateActionSheetProps, WeekGrid(), SheetContent, SheetContentProps, SheetDescription, SheetFooter() (+5 more)
+
+### Community 133 - "auth-context.tsx"
+Cohesion: 0.33
+Nodes (9): AuthContext, AuthProvider(), getLocaleFromPathname(), getLoginRedirectPath(), clearLocalSupabaseSession(), INVALID_REFRESH_TOKEN_MESSAGES, isInvalidRefreshTokenError(), SessionState (+1 more)
+
+### Community 135 - "Schedule coverage visual clarification"
+Cohesion: 0.22
+Nodes (8): Completion criteria, Edge cases, Exclusions, Purpose, Schedule coverage visual clarification, Scope, Test method, User scenarios
+
+### Community 136 - "store-context.tsx"
+Cohesion: 0.29
+Nodes (7): StoreContext, StoreContextType, StoreProviderProps, useAccessibleStores(), useCurrentStore(), StoreFormProps, Store
+
+### Community 137 - "staffing-targets/route.ts"
+Cohesion: 0.47
+Nodes (4): GET(), POST(), StaffingTargetInput, StaffingTargetSchema
+
+### Community 138 - "store-business-hours/route.ts"
+Cohesion: 0.47
+Nodes (4): GET(), PUT(), BusinessHourInput, BusinessHourSchema
+
+### Community 139 - "test.ts"
+Cohesion: 0.60
+Nodes (3): GET(), testServerConnection(), validateEnvironmentVariables()
+
+### Community 140 - "staff-limits.ts"
+Cohesion: 0.47
+Nodes (4): getPeakConcurrentHeadcount(), StaffLimitCheck, StaffLimitInterval, wouldExceedConcurrentStaffLimit()
+
+### Community 141 - "UserProfile"
+Cohesion: 0.40
+Nodes (5): UserRoleManagerProps, UserRoleTableProps, AuthContextType, AuthCheckResult, UserProfile
+
+### Community 142 - "temporary-assign/route.ts"
+Cohesion: 0.67
+Nodes (3): assignTemporaryWork(), POST(), temporaryAssignmentSchema
 
 ## Knowledge Gaps
-- **518 isolated node(s):** `start-claude-review.sh script`, `EASY_WORK_REVIEW_MODE`, `npx`, `run-test-mcp-server`, `$schema` (+513 more)
+- **525 isolated node(s):** `start-claude-review.sh script`, `EASY_WORK_REVIEW_MODE`, `npx`, `run-test-mcp-server`, `$schema` (+520 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `createClient()` connect `createClient` to `types/auth.ts`, `invitations/accept/route.ts`, `auth/middleware.ts`, `createPureClient`, `auto-assign/route.ts`, `withAuth`, `dashboard/overview/route.ts`, `signin-form.tsx`, `availability/route.ts`, `auth-context.tsx`, `auto-schedule-settings/route.ts`, `isValidLocale`, `work-hours/route.ts`, `stores/[id]/route.ts`, `invites/route.ts`, `break-rules/route.ts`, `api/stores/route.ts`, `invites/accept/route.ts`, `store-holidays/route.ts`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `useToast()` connect `useToast` to `use-permissions.ts`, `toast.tsx`, `i18n.ts`, `schedule/page.tsx`, `react`, `t`, `[id]/users/page.tsx`, `use-toast.ts`, `currency.ts`, `signin-form.tsx`, `auto-schedule-settings-editor.tsx`, `auth-context.tsx`, `store-context.tsx`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `dependencies`, `useToast`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+- **Why does `createClient()` connect `createClient` to `isValidLocale`, `auth/middleware.ts`, `cross-store.ts`, `auto-assign/route.ts`, `staffing-targets/route.ts`, `store-business-hours/route.ts`, `test.ts`, `temporary-assign/route.ts`, `withAuth`, `job-roles.ts`, `dashboard/overview/route.ts`, `availability/route.ts`, `auto-schedule-settings/route.ts`, `role-coverage.ts`, `resend/route.ts`, `work-hours/route.ts`, `stores/[id]/route.ts`, `invites/route.ts`, `break-rules/route.ts`, `api/stores/route.ts`, `invites/accept/route.ts`, `store-holidays/route.ts`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `useToast()` connect `t` to `use-permissions.ts`, `sheet.tsx`, `toast.tsx`, `week-grid.tsx`, `[id]/users/page.tsx`, `Locale`, `i18n-config.ts`, `use-toast.ts`, `button.tsx`, `currency.ts`, `signin-form.tsx`, `i18n.ts`, `auto-schedule-settings-editor.tsx`, `react`?**
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `dependencies`, `t`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **What connects `start-claude-review.sh script`, `EASY_WORK_REVIEW_MODE`, `npx` to the rest of the system?**
-  _518 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _525 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `anomalies/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1020979020979021 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07375844842785777 - nodes in this community are weakly interconnected._
 - **Should `createClient` be split into smaller, more focused modules?**
-  _Cohesion score 0.04810126582278481 - nodes in this community are weakly interconnected._
-- **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.041666666666666664 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07890070921985816 - nodes in this community are weakly interconnected._
+- **Should `isValidLocale` be split into smaller, more focused modules?**
+  _Cohesion score 0.14130434782608695 - nodes in this community are weakly interconnected._
