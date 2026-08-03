@@ -47,6 +47,17 @@ Commit history follows mostly conventional prefixes (`feat:`, `fix:`), often wit
 - PRs should include: purpose, key changes, test evidence (`npm run lint`, relevant Playwright run), and screenshots/GIFs for UI changes.
 - Mention required env or migration changes explicitly (for example in `supabase/migrations`).
 
+## Implementation Review Workflow
+
+For feature checkpoints, high-risk changes, pre-deployment review, or an explicit independent-review request, use `.codex/skills/implementation-review-workflow/SKILL.md` and `docs/AI_AGENT_IMPLEMENTATION_REVIEW_WORKFLOW.md`.
+
+- Codex owns implementation, internal review, testing, checkpoint commits, and validated remediation.
+- Claude Code owns read-only independent review and focused revalidation through `.claude/agents/independent-reviewer.md`.
+- In the same worktree, never let Codex and Claude edit concurrently.
+- Give Claude only the SPEC, completion criteria, checkpoint diff, run commands, and required test-data notes.
+- Do not fix a Claude finding until Codex reproduces it and confirms evidence.
+- Use Orca orchestration Runs and sequential Tasks when review provenance or supervised completion matters.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

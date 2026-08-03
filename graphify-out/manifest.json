@@ -1,8 +1,8 @@
 {
   ".claude/settings.local.json": {
-    "mtime": 1781663229.3377185,
-    "ast_hash": "3ad2a9878e72f6d4be7d4bd7ea2d1ba2",
-    "semantic_hash": "3ad2a9878e72f6d4be7d4bd7ea2d1ba2"
+    "mtime": 1785742764.6139479,
+    "ast_hash": "98c6621a40250d3d44b26fb42455149a",
+    "semantic_hash": ""
   },
   ".codex/hooks.json": {
     "mtime": 1785571000.8919194,
@@ -1695,9 +1695,9 @@
     "semantic_hash": "9378bd03d56baaf78bd738ab3848f142"
   },
   "AGENTS.md": {
-    "mtime": 1785571000.8916912,
-    "ast_hash": "d73fd0db93995e30a8a3efae9e0444e9",
-    "semantic_hash": "d73fd0db93995e30a8a3efae9e0444e9"
+    "mtime": 1785743649.0727725,
+    "ast_hash": "988391872d2d2791a848e0395cacea18",
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1781663229.3403275,
@@ -1833,5 +1833,45 @@
     "mtime": 1781663229.3444905,
     "ast_hash": "d054bb8fa867f8d5abfa40fb99129b4a",
     "semantic_hash": "d054bb8fa867f8d5abfa40fb99129b4a"
+  },
+  ".claude/hooks/review-mode-guard.py": {
+    "mtime": 1785743600.0623732,
+    "ast_hash": "899fcf6bcd55590b647533a9d7afa6ce",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1785743600.06277,
+    "ast_hash": "42277f4b9d8ae6630b8fbbee4a7b8598",
+    "semantic_hash": ""
+  },
+  ".codex/skills/implementation-review-workflow/scripts/start-claude-review.sh": {
+    "mtime": 1785743767.467191,
+    "ast_hash": "55fed557df3cab0ef8943fc3145e029b",
+    "semantic_hash": ""
+  },
+  ".codex/skills/implementation-review-workflow/scripts/validate-review-inputs.sh": {
+    "mtime": 1785743600.060467,
+    "ast_hash": "4324371708022fa051d9a7f14faf613e",
+    "semantic_hash": ""
+  },
+  ".claude/agents/independent-reviewer.md": {
+    "mtime": 1785743600.0617,
+    "ast_hash": "ea1c32534589d4383a04ecac4f0ea110",
+    "semantic_hash": ""
+  },
+  ".codex/skills/implementation-review-workflow/SKILL.md": {
+    "mtime": 1785743600.060206,
+    "ast_hash": "27a1cb6cfb0bbdd0b219841f09a12547",
+    "semantic_hash": ""
+  },
+  ".codex/skills/implementation-review-workflow/agents/openai.yaml": {
+    "mtime": 1785743501.8862035,
+    "ast_hash": "8b50b1ca62eb0e0f1bc70f1ea55e7823",
+    "semantic_hash": ""
+  },
+  "docs/AI_AGENT_IMPLEMENTATION_REVIEW_WORKFLOW.md": {
+    "mtime": 1785743107.6239252,
+    "ast_hash": "94b6e1b4ba41117971540658ed0ac0f0",
+    "semantic_hash": ""
   }
 }
