@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Calendar,
   Download,
@@ -93,6 +94,7 @@ export default function SchedulePage() {
   const { user } = useAuth();
   const { currentStore } = useStore();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const currentLocale = locale as Locale;
 
   // 状態管理
@@ -312,6 +314,18 @@ export default function SchedulePage() {
     }
   }, [currentStore?.id, currentUserId, currentUserRole, currentWeek]);
 
+  const handleScheduleChange = useCallback(async () => {
+    if (!currentStore?.id) return;
+
+    await Promise.all([
+      loadScheduleData(),
+      queryClient.invalidateQueries({
+        queryKey: ["dashboard-overview", currentStore.id],
+        refetchType: "all",
+      }),
+    ]);
+  }, [currentStore?.id, loadScheduleData, queryClient]);
+
   const checkPermissions = useCallback(async () => {
     if (!currentStore?.id) return;
 
@@ -471,7 +485,7 @@ export default function SchedulePage() {
         warnings: json.data?.warnings || [],
         unmetSegments: json.data?.unmetSegments || [],
       });
-      await loadScheduleData();
+      await handleScheduleChange();
     } catch (e) {
       console.error("auto-assign error", e);
       toast({
@@ -507,7 +521,7 @@ export default function SchedulePage() {
         }),
       });
       setShowDeleteWeekDialog(false);
-      await loadScheduleData();
+      await handleScheduleChange();
     } catch (error) {
       console.error("delete week schedules error", error);
       toast({
@@ -661,7 +675,7 @@ export default function SchedulePage() {
               onAssignmentClick={handleAssignmentClick}
                 onUserClick={handleUserClick}
                 onAvailabilityToggle={handleAvailabilityToggle}
-                onScheduleChange={loadScheduleData}
+                onScheduleChange={handleScheduleChange}
                 onLoadingChange={setWeekGridLoading}
                 onGoToPreviousWeek={goToPreviousWeek}
                 onGoToCurrentWeek={goToCurrentWeek}

@@ -277,6 +277,9 @@ export function OperationsDashboard({
       return result.data as DashboardOverviewData;
     },
     enabled: Boolean(storeId),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   const data = overviewQuery.data;
