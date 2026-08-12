@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, BarChart3 } from "lucide-react";
+import { ArrowLeft, BarChart3, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveHeader } from "@/components/layout/responsive-header";
 import { useAuth } from "@/contexts/auth-context";
@@ -37,25 +37,37 @@ export default function AnalyticsPage() {
         onLogout={handleLogout}
       />
 
-      <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
-        <div className="flex items-center gap-2 md:gap-4">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="space-y-4">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => router.push(`/${locale}/dashboard`)}
-            className="flex items-center gap-2 min-h-[44px] touch-manipulation"
+            className="min-h-11 whitespace-nowrap px-0 hover:bg-transparent"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("common.back", currentLocale)}</span>
+            <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t("common.back", currentLocale)}
           </Button>
-          <div className="flex-1">
-            <h1 className="text-xl md:text-3xl font-bold flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 md:h-7 md:w-7" />
-              {t("analytics.title", currentLocale)}
-            </h1>
-            <p className="text-xs md:text-sm text-muted-foreground">
-              {currentStore?.name || t("schedule.noStoreSelected", currentLocale)}
-            </p>
+
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-6 w-6 text-blue-600" aria-hidden="true" />
+                <h1 className="min-w-0 text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">
+                  {t("analytics.title", currentLocale)}
+                </h1>
+              </div>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                {t("analytics.subtitle", currentLocale)}
+              </p>
+            </div>
+            <div className="inline-flex min-w-0 items-center gap-2 self-start rounded-md border bg-card px-3 py-2 text-sm sm:self-auto">
+              <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="truncate font-medium">
+                {currentStore?.name ||
+                  t("schedule.noStoreSelected", currentLocale)}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -66,7 +78,7 @@ export default function AnalyticsPage() {
           hasAnalyticsAccess={canViewAnalytics || isManager}
           showHeader={false}
         />
-      </div>
+      </main>
     </>
   );
 }

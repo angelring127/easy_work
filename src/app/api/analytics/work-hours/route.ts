@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {
+  aggregateWorkHours,
+  type WorkHoursAssignment,
+} from "@/lib/analytics/work-hours";
 import { createClient, createPureClient } from "@/lib/supabase/server";
 
 const QuerySchema = z.object({
@@ -20,31 +24,6 @@ type AssignmentRow = {
 };
 
 const INCLUDED_STATUSES = ["ASSIGNED", "CONFIRMED"];
-
-const parseMinutes = (time: string): number => {
-  const [hourStr, minuteStr] = time.split(":");
-  const hours = Number(hourStr);
-  const minutes = Number(minuteStr);
-  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return 0;
-  return hours * 60 + minutes;
-};
-
-const calcPaidMinutes = (row: AssignmentRow): number => {
-  const startMin = parseMinutes(row.start_time);
-  let endMin = parseMinutes(row.end_time);
-  if (endMin <= startMin) {
-    endMin += 24 * 60;
-  }
-  const gross = endMin - startMin;
-  const unpaidBreakMin = row.work_items?.unpaid_break_min || 0;
-  if (unpaidBreakMin >= gross) {
-    return gross;
-  }
-  return Math.max(0, gross - unpaidBreakMin);
-};
-
-const toOneDecimalHours = (minutes: number): number =>
-  Math.round((minutes / 60) * 10) / 10;
 
 const toDisplayId = (id: string): string => {
   const trimmed = id.trim();
@@ -112,7 +91,8 @@ export async function GET(request: NextRequest) {
   const effectiveWeekTo = week_to < todayStr ? week_to : todayStr;
   const effectiveMonthTo = month_to < todayStr ? month_to : todayStr;
   const queryFrom = week_from < month_from ? week_from : month_from;
-  const queryTo = effectiveWeekTo > effectiveMonthTo ? effectiveWeekTo : effectiveMonthTo;
+  const queryTo =
+    effectiveWeekTo > effectiveMonthTo ? effectiveWeekTo : effectiveMonthTo;
 
   if (queryFrom > queryTo) {
     return NextResponse.json({
@@ -124,6 +104,7 @@ export async function GET(request: NextRequest) {
         },
         weeklyByUser: [],
         monthlyByUser: [],
+        weeklyByDay: [],
         period: {
           weekFrom: week_from,
           weekTo: week_to,
@@ -158,8 +139,6 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const weeklyByUserMin = new Map<string, { userName: string; minutes: number }>();
-  const monthlyByUserMin = new Map<string, { userName: string; minutes: number }>();
   const fallbackAuthIds = new Set<string>();
   const userIdToAuthId = new Map<string, string>();
 
@@ -185,63 +164,34 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  let weeklyTotalMin = 0;
-  let monthlyTotalMin = 0;
+  const assignments: WorkHoursAssignment[] =
+    (data as AssignmentRow[] | null)?.map((row) => {
+      const userId = row.user_id;
+      const displayName = row.store_users?.name?.trim();
+      const authId = userIdToAuthId.get(userId);
+      const loginId = authId ? loginIdByAuthId.get(authId) : undefined;
+      const userName = displayName || loginId || toDisplayId(userId);
+      return {
+        userId,
+        userName,
+        date: row.date,
+        startTime: row.start_time,
+        endTime: row.end_time,
+        unpaidBreakMin: row.work_items?.unpaid_break_min || 0,
+      };
+    }) || [];
 
-  (data as AssignmentRow[] | null)?.forEach((row) => {
-    const paidMinutes = calcPaidMinutes(row);
-    const userId = row.user_id;
-    const displayName = row.store_users?.name?.trim();
-    const authId = userIdToAuthId.get(userId);
-    const loginId = authId ? loginIdByAuthId.get(authId) : undefined;
-    const userName = displayName || loginId || toDisplayId(userId);
-
-    if (row.date >= week_from && row.date <= effectiveWeekTo) {
-      weeklyTotalMin += paidMinutes;
-      const prev = weeklyByUserMin.get(userId);
-      if (prev) {
-        prev.minutes += paidMinutes;
-      } else {
-        weeklyByUserMin.set(userId, { userName, minutes: paidMinutes });
-      }
-    }
-
-    if (row.date >= month_from && row.date <= effectiveMonthTo) {
-      monthlyTotalMin += paidMinutes;
-      const prev = monthlyByUserMin.get(userId);
-      if (prev) {
-        prev.minutes += paidMinutes;
-      } else {
-        monthlyByUserMin.set(userId, { userName, minutes: paidMinutes });
-      }
-    }
+  const analytics = aggregateWorkHours(assignments, {
+    weekFrom: week_from,
+    weekTo: effectiveWeekTo,
+    monthFrom: month_from,
+    monthTo: effectiveMonthTo,
   });
-
-  const weeklyByUser = Array.from(weeklyByUserMin.entries())
-    .map(([userId, value]) => ({
-      userId,
-      userName: value.userName,
-      hours: toOneDecimalHours(value.minutes),
-    }))
-    .sort((a, b) => b.hours - a.hours || a.userName.localeCompare(b.userName));
-
-  const monthlyByUser = Array.from(monthlyByUserMin.entries())
-    .map(([userId, value]) => ({
-      userId,
-      userName: value.userName,
-      hours: toOneDecimalHours(value.minutes),
-    }))
-    .sort((a, b) => b.hours - a.hours || a.userName.localeCompare(b.userName));
 
   return NextResponse.json({
     success: true,
     data: {
-      summary: {
-        weeklyTotalHours: toOneDecimalHours(weeklyTotalMin),
-        monthlyTotalHours: toOneDecimalHours(monthlyTotalMin),
-      },
-      weeklyByUser,
-      monthlyByUser,
+      ...analytics,
       period: {
         weekFrom: week_from,
         weekTo: week_to,

@@ -39,6 +39,20 @@ import {
 import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
 
+type DashboardNavItem = {
+  key: string;
+  label: string;
+  icon: typeof Calendar;
+  onClick: () => void;
+  disabled?: boolean;
+};
+
+type DashboardNavGroup = {
+  key: string;
+  label: string;
+  items: DashboardNavItem[];
+};
+
 export default function DashboardPage() {
   const { locale } = useParams();
   const { user, loading, signOut } = useAuth();
@@ -128,14 +142,8 @@ export default function DashboardPage() {
     }
   }, [loading, user, router, locale]);
 
-  const desktopNavItems = useMemo(() => {
-    const items: Array<{
-      key: string;
-      label: string;
-      icon: typeof Calendar;
-      onClick: () => void;
-      disabled?: boolean;
-    }> = [
+  const navigationGroups = useMemo(() => {
+    const currentStoreItems: DashboardNavItem[] = [
       {
         key: "schedule",
         label: t("dashboard.schedule", currentLocale),
@@ -149,16 +157,10 @@ export default function DashboardPage() {
         onClick: () => router.push(`/${locale}/shifts`),
         disabled: true,
       },
-      {
-        key: "settings",
-        label: t("dashboard.settings", currentLocale),
-        icon: Settings,
-        onClick: () => router.push(`/${locale}/profile`),
-      },
     ];
 
     if (canManageUsers || isManager) {
-      items.push({
+      currentStoreItems.push({
         key: "users",
         label: t("dashboard.userManagement", currentLocale),
         icon: UserPlus,
@@ -167,16 +169,7 @@ export default function DashboardPage() {
       });
     }
 
-    if (userRole === "MASTER") {
-      items.push({
-        key: "stores",
-        label: t("dashboard.storeManagement", currentLocale),
-        icon: Store,
-        onClick: () => router.push(`/${locale}/stores`),
-      });
-    }
-
-    items.push({
+    currentStoreItems.push({
       key: "analytics",
       label: t("dashboard.analytics", currentLocale),
       icon: BarChart3,
@@ -184,8 +177,31 @@ export default function DashboardPage() {
       disabled: !(canViewAnalytics || isManager),
     });
 
+    if (canManageStore && currentStore) {
+      currentStoreItems.push({
+        key: "currentStoreSettings",
+        label: t("dashboard.storeSettings", currentLocale),
+        icon: Settings,
+        onClick: () =>
+          router.push(
+            `/${locale}/stores/${currentStore.id}/edit?from=dashboard`
+          ),
+      });
+    }
+
+    const organizationItems: DashboardNavItem[] = [];
+
+    if (userRole === "MASTER") {
+      organizationItems.push({
+        key: "stores",
+        label: t("dashboard.storeManagement", currentLocale),
+        icon: Store,
+        onClick: () => router.push(`/${locale}/stores`),
+      });
+    }
+
     if (user?.platform_admin_role) {
-      items.push({
+      organizationItems.push({
         key: "systemAdmin",
         label: t("dashboard.systemAdmin", currentLocale),
         icon: ShieldCheck,
@@ -193,8 +209,42 @@ export default function DashboardPage() {
       });
     }
 
-    return items;
+    const groups: DashboardNavGroup[] = [
+      {
+        key: "currentStore",
+        label: t("dashboard.navigation.currentStore", currentLocale, {
+          storeName:
+            currentStore?.name ||
+            t("schedule.noStoreSelected", currentLocale),
+        }),
+        items: currentStoreItems,
+      },
+    ];
+
+    if (organizationItems.length > 0) {
+      groups.push({
+        key: "organization",
+        label: t("dashboard.navigation.organization", currentLocale),
+        items: organizationItems,
+      });
+    }
+
+    groups.push({
+      key: "personal",
+      label: t("dashboard.navigation.personal", currentLocale),
+      items: [
+        {
+          key: "account",
+          label: t("dashboard.settings", currentLocale),
+          icon: Settings,
+          onClick: () => router.push(`/${locale}/profile`),
+        },
+      ],
+    });
+
+    return groups;
   }, [
+    canManageStore,
     canManageUsers,
     canViewAnalytics,
     currentLocale,
@@ -319,46 +369,49 @@ export default function DashboardPage() {
           <aside className="hidden space-y-4 lg:block">
             <Card>
               <CardHeader>
-                <CardTitle>{t("dashboard.title", currentLocale)}</CardTitle>
-                <CardDescription>{t("dashboard.quickActions", currentLocale)}</CardDescription>
+                <CardTitle>{t("dashboard.quickActions", currentLocale)}</CardTitle>
+                <CardDescription>
+                  {t("dashboard.overview.quickActionsDescription", currentLocale)}
+                </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
-                {desktopNavItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Button
-                      key={item.key}
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={item.onClick}
-                      disabled={item.disabled}
+              <CardContent>
+                <nav
+                  aria-label={t("dashboard.quickActions", currentLocale)}
+                  className="space-y-5"
+                >
+                  {navigationGroups.map((group, groupIndex) => (
+                    <div
+                      key={group.key}
+                      className={groupIndex === 0 ? "" : "border-t pt-5"}
                     >
-                      <Icon className="h-4 w-4 mr-2" />
-                      {item.label}
-                    </Button>
-                  );
-                })}
+                      <h3 className="text-xs font-semibold leading-5 text-muted-foreground">
+                        {group.label}
+                      </h3>
+                      <div className="mt-2 space-y-2">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Button
+                              key={item.key}
+                              variant="outline"
+                              className="min-h-11 w-full justify-start whitespace-normal px-3 text-left leading-5"
+                              onClick={item.onClick}
+                              disabled={item.disabled}
+                            >
+                              <Icon
+                                className="mr-2 h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                              />
+                              {item.label}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </nav>
               </CardContent>
             </Card>
-
-            {canManageStore && currentStore && (
-              <Card>
-                <CardContent className="pt-6">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() =>
-                      router.push(
-                        `/${locale}/stores/${currentStore.id}/edit?from=dashboard`
-                      )
-                    }
-                  >
-                    <Settings className="h-4 w-4 mr-2" />
-                    {t("dashboard.storeSettings", currentLocale)}
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
           </aside>
 
           <section className="min-w-0">
@@ -377,38 +430,42 @@ export default function DashboardPage() {
                   {t("dashboard.overview.quickActionsDescription", currentLocale)}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2">
-                {desktopNavItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Button
-                      key={item.key}
-                      variant="outline"
-                      className="min-w-0 justify-start px-3 text-xs sm:text-sm"
-                      onClick={item.onClick}
-                      disabled={item.disabled}
+              <CardContent>
+                <nav
+                  aria-label={t("dashboard.quickActions", currentLocale)}
+                  className="space-y-5"
+                >
+                  {navigationGroups.map((group, groupIndex) => (
+                    <div
+                      key={group.key}
+                      className={groupIndex === 0 ? "" : "border-t pt-5"}
                     >
-                      <Icon className="mr-2 h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </Button>
-                  );
-                })}
-                {canManageStore && currentStore && (
-                  <Button
-                    variant="outline"
-                    className="min-w-0 justify-start px-3 text-xs sm:text-sm"
-                    onClick={() =>
-                      router.push(
-                        `/${locale}/stores/${currentStore.id}/edit?from=dashboard`
-                      )
-                    }
-                  >
-                    <Settings className="mr-2 h-4 w-4 shrink-0" />
-                    <span className="truncate">
-                      {t("dashboard.storeSettings", currentLocale)}
-                    </span>
-                  </Button>
-                )}
+                      <h3 className="text-xs font-semibold leading-5 text-muted-foreground">
+                        {group.label}
+                      </h3>
+                      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Button
+                              key={item.key}
+                              variant="outline"
+                              className="min-h-11 min-w-0 justify-start whitespace-normal px-3 text-left text-sm leading-5"
+                              onClick={item.onClick}
+                              disabled={item.disabled}
+                            >
+                              <Icon
+                                className="mr-2 h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                              />
+                              {item.label}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </nav>
               </CardContent>
             </Card>
           </section>
