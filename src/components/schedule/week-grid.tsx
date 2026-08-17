@@ -15,7 +15,9 @@ import {
   AlertTriangle,
   CheckCircle,
   Loader2,
-  Copy,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  X,
   Settings2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RoleBadge } from "@/components/auth/role-badge";
 import { AssignmentSheet } from "@/components/schedule/assignment-sheet";
+import { WeekSelectionCalendar } from "@/components/schedule/week-selection-calendar";
 import {
   UserWorkPreferencesEditor,
   type UserWorkPreferencesSaveSummary,
@@ -284,6 +287,10 @@ export function WeekGrid({
     null
   );
   const [isCopying, setIsCopying] = useState(false);
+  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
+  const [applyWarningDialogOpen, setApplyWarningDialogOpen] = useState(false);
+  const [selectedTargetWeeks, setSelectedTargetWeeks] = useState<Date[]>([]);
+  const [isApplyingSchedule, setIsApplyingSchedule] = useState(false);
   const [sourceWeekPreviewAssignments, setSourceWeekPreviewAssignments] =
     useState<ScheduleAssignment[]>([]);
   const [sourceWeekPreviewLoading, setSourceWeekPreviewLoading] =
@@ -326,6 +333,9 @@ export function WeekGrid({
   const weekStart = startOfWeek(currentWeek, { weekStartsOn: 1 }); // 월요일 시작
   const weekEnd = endOfWeek(currentWeek, { weekStartsOn: 1 });
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+  const hasCurrentWeekSchedule = assignments.some(
+    (assignment) => assignment.status === "ASSIGNED"
+  );
   const coverageByDate = useMemo(
     () => new Map(coverageDays.map((day) => [day.date, day])),
     [coverageDays]
@@ -1150,7 +1160,11 @@ export function WeekGrid({
           throw new Error(result.error || "failed_to_load_copy_preview");
         }
 
-        setSourceWeekPreviewAssignments(result.data || []);
+        setSourceWeekPreviewAssignments(
+          (result.data || []).filter(
+            (assignment: ScheduleAssignment) => assignment.status === "ASSIGNED"
+          )
+        );
       } catch (error) {
         console.error("복사 원본 주 미리보기 조회 오류:", error);
         setSourceWeekPreviewAssignments([]);
@@ -1162,6 +1176,87 @@ export function WeekGrid({
 
     fetchSourceWeekPreview();
   }, [copyDialogOpen, selectedSourceWeek, storeId, locale]);
+
+  const requestWeekCopy = async (sourceWeek: Date, targetWeek: Date) => {
+    const response = await fetch("/api/schedule/copy-week", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        store_id: storeId,
+        source_week_start: format(
+          startOfWeek(sourceWeek, { weekStartsOn: 1 }),
+          "yyyy-MM-dd"
+        ),
+        target_week_start: format(
+          startOfWeek(targetWeek, { weekStartsOn: 1 }),
+          "yyyy-MM-dd"
+        ),
+      }),
+    });
+
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "schedule_copy_failed");
+    }
+
+    return result;
+  };
+
+  const applyScheduleToSelectedWeeks = async () => {
+    if (selectedTargetWeeks.length === 0) return;
+
+    setIsApplyingSchedule(true);
+    const failedWeeks: Date[] = [];
+    let successCount = 0;
+
+    for (const targetWeek of selectedTargetWeeks) {
+      try {
+        await requestWeekCopy(currentWeek, targetWeek);
+        successCount += 1;
+      } catch (error) {
+        console.error("미래 주 스케줄 적용 오류:", {
+          targetWeek: format(targetWeek, "yyyy-MM-dd"),
+          error,
+        });
+        failedWeeks.push(targetWeek);
+      }
+    }
+
+    if (successCount > 0) {
+      onScheduleChange?.();
+    }
+
+    if (failedWeeks.length === 0) {
+      toast({
+        title: t("common.success", locale),
+        description: t("schedule.applySuccess", locale, {
+          count: successCount,
+        }),
+      });
+      setApplyDialogOpen(false);
+      setSelectedTargetWeeks([]);
+    } else if (successCount === 0) {
+      toast({
+        title: t("common.error", locale),
+        description: t("schedule.applyError", locale),
+        variant: "destructive",
+      });
+      setSelectedTargetWeeks(failedWeeks);
+    } else {
+      toast({
+        title: t("schedule.applyError", locale),
+        description: t("schedule.applyPartialSuccess", locale, {
+          successCount,
+          failureCount: failedWeeks.length,
+        }),
+        variant: "destructive",
+      });
+      setSelectedTargetWeeks(failedWeeks);
+    }
+
+    setApplyWarningDialogOpen(false);
+    setIsApplyingSchedule(false);
+  };
 
   if ((loading || isDifficultDaysLoading) && !onLoadingChange) {
     return (
@@ -1193,17 +1288,33 @@ export function WeekGrid({
               <Calendar className="h-5 w-5" />
               {t("schedule.weekGrid", locale)}
             </CardTitle>
-            {/* Debug: canManage={String(canManage)} */}
             {canManage ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCopyDialogOpen(true)}
-                className="flex items-center gap-2 min-h-[44px] touch-manipulation"
-              >
-                <Copy className="h-4 w-4" />
-                <span>{t("schedule.copyWeek", locale)}</span>
-              </Button>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedSourceWeek(subWeeks(currentWeek, 1));
+                    setCopyDialogOpen(true);
+                  }}
+                  className="flex min-h-[44px] items-center gap-2 touch-manipulation"
+                >
+                  <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+                  <span>{t("schedule.copyWeek", locale)}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedTargetWeeks([]);
+                    setApplyDialogOpen(true);
+                  }}
+                  className="flex min-h-[44px] items-center gap-2 touch-manipulation"
+                >
+                  <ArrowUpFromLine className="h-4 w-4" aria-hidden="true" />
+                  <span>{t("schedule.applyToFutureWeeks", locale)}</span>
+                </Button>
+              </div>
             ) : null}
           </div>
           {onGoToPreviousWeek && onGoToCurrentWeek && onGoToNextWeek && (
@@ -4041,13 +4152,16 @@ export function WeekGrid({
       {/* Copy Week Dialog */}
       <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
         <DialogContent
-          className="w-[95vw] max-w-[1200px] max-h-[90vh] overflow-hidden"
+          className="max-h-[90vh] w-[95vw] max-w-[1200px] overflow-y-auto"
           onInteractOutside={(e) => {
             e.preventDefault();
           }}
         >
           <DialogHeader>
             <DialogTitle>{t("schedule.copyWeek", locale)}</DialogTitle>
+            <DialogDescription>
+              {t("schedule.importDescription", locale)}
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="rounded-md border bg-muted/30 p-3 text-sm">
@@ -4058,72 +4172,22 @@ export function WeekGrid({
                 {formatWeekRangeWithMeta(weekStart, weekEnd)}
               </div>
             </div>
-            <div>
-              <Label>{t("schedule.selectWeekToCopy", locale)}</Label>
-              <div className="flex items-center gap-2 mt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    const baseWeek = selectedSourceWeek || currentWeek;
-                    const prevWeek = subWeeks(baseWeek, 1);
-                    setSelectedSourceWeek(prevWeek);
-                  }}
-                >
-                  ←
-                </Button>
-                <Select
-                  value={
-                    selectedSourceWeek
-                      ? format(
-                          startOfWeek(selectedSourceWeek, { weekStartsOn: 1 }),
-                          "yyyy-MM-dd"
-                        )
-                      : ""
-                  }
-                  onValueChange={(value) => {
-                    const [year, month, day] = value.split("-").map(Number);
-                    setSelectedSourceWeek(new Date(year, month - 1, day));
-                  }}
-                >
-                  <SelectTrigger className="flex-1 min-h-[44px]">
-                    <SelectValue
-                      placeholder={t("schedule.selectWeekToCopy", locale)}
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {/* 현재 기준 과거/미래 8주 표시 */}
-                    {Array.from({ length: 17 }, (_, i) => {
-                      const offset = i - 8;
-                      const weekDate = addWeeks(currentWeek, offset);
-                      const optionWeekStart = startOfWeek(weekDate, {
-                        weekStartsOn: 1,
-                      });
-                      const optionWeekEnd = endOfWeek(weekDate, {
-                        weekStartsOn: 1,
-                      });
-                      const optionValue = format(optionWeekStart, "yyyy-MM-dd");
 
-                      return (
-                        <SelectItem key={optionValue} value={optionValue}>
-                          {formatWeekRangeWithMeta(optionWeekStart, optionWeekEnd)}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    const baseWeek = selectedSourceWeek || currentWeek;
-                    const nextWeek = addWeeks(baseWeek, 1);
-                    setSelectedSourceWeek(nextWeek);
-                  }}
-                >
-                  →
-                </Button>
-              </div>
+            <div>
+              <Label className="mb-2 block">
+                {t("schedule.selectWeekToCopy", locale)}
+              </Label>
+              <WeekSelectionCalendar
+                locale={locale}
+                selectedWeeks={selectedSourceWeek ? [selectedSourceWeek] : []}
+                onSelectedWeeksChange={(weeks) =>
+                  setSelectedSourceWeek(weeks[0] || null)
+                }
+                selectionMode="single"
+                initialMonth={subWeeks(currentWeek, 1)}
+                selectionLabel={t("schedule.selectWeekToCopy", locale)}
+                disabledWeekStarts={[currentWeek]}
+              />
             </div>
 
             {selectedSourceWeek && (
@@ -4344,18 +4408,6 @@ export function WeekGrid({
               </div>
             )}
 
-            {/* 전주 스케줄 복사 버튼 */}
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => {
-                const prevWeek = subWeeks(currentWeek, 1);
-                setSelectedSourceWeek(prevWeek);
-              }}
-            >
-              {t("schedule.copyPreviousWeek", locale)}
-            </Button>
-
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>{t("schedule.copyWarning", locale)}</AlertTitle>
@@ -4386,7 +4438,13 @@ export function WeekGrid({
                   }
                   setCopyWarningDialogOpen(true);
                 }}
-                disabled={!selectedSourceWeek || isCopying}
+                disabled={
+                  !selectedSourceWeek ||
+                  sourceWeekPreviewLoading ||
+                  Boolean(sourceWeekPreviewError) ||
+                  sourceWeekPreviewAssignments.length === 0 ||
+                  isCopying
+                }
               >
                 {t("schedule.copyWeek", locale)}
               </Button>
@@ -4403,6 +4461,9 @@ export function WeekGrid({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("schedule.copyConfirm", locale)}</DialogTitle>
+            <DialogDescription>
+              {t("schedule.copyConfirmDescription", locale)}
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <Alert variant="destructive">
@@ -4429,47 +4490,15 @@ export function WeekGrid({
 
                   setIsCopying(true);
                   try {
-                    const sourceWeekStart = startOfWeek(selectedSourceWeek, {
-                      weekStartsOn: 1,
+                    await requestWeekCopy(selectedSourceWeek, currentWeek);
+                    toast({
+                      title: t("schedule.copySuccess", locale),
+                      description: t("availability.success", locale),
                     });
-                    const targetWeekStart = startOfWeek(currentWeek, {
-                      weekStartsOn: 1,
-                    });
-
-                    const response = await fetch("/api/schedule/copy-week", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        store_id: storeId,
-                        source_week_start: sourceWeekStart
-                          .toISOString()
-                          .split("T")[0],
-                        target_week_start: targetWeekStart
-                          .toISOString()
-                          .split("T")[0],
-                      }),
-                    });
-
-                    const result = await response.json();
-                    if (result.success) {
-                      toast({
-                        title: t("schedule.copySuccess", locale),
-                        description: t("availability.success", locale),
-                      });
-                      if (onScheduleChange) {
-                        onScheduleChange();
-                      }
-                      setCopyDialogOpen(false);
-                      setCopyWarningDialogOpen(false);
-                      setSelectedSourceWeek(null);
-                    } else {
-                      toast({
-                        title: t("common.error", locale),
-                        description:
-                          result.error || t("schedule.copyError", locale),
-                        variant: "destructive",
-                      });
-                    }
+                    onScheduleChange?.();
+                    setCopyDialogOpen(false);
+                    setCopyWarningDialogOpen(false);
+                    setSelectedSourceWeek(null);
                   } catch (error) {
                     console.error("스케줄 복사 오류:", error);
                     toast({
@@ -4483,9 +4512,212 @@ export function WeekGrid({
                 }}
                 disabled={isCopying}
               >
+                {isCopying && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
                 {isCopying
                   ? t("schedule.processing", locale)
                   : t("schedule.copyWeek", locale)}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
+        <DialogContent
+          className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto"
+          onInteractOutside={(event) => event.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {t("schedule.applyToFutureWeeks", locale)}
+            </DialogTitle>
+            <DialogDescription>
+              {t("schedule.applyDescription", locale)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+              <div className="text-muted-foreground">
+                {t("schedule.applySourceWeek", locale)}
+              </div>
+              <div className="mt-1 font-medium">
+                {formatWeekRangeWithMeta(weekStart, weekEnd)}
+              </div>
+            </div>
+
+            {!hasCurrentWeekSchedule && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>
+                  {t("schedule.applyEmptySource", locale)}
+                </AlertTitle>
+              </Alert>
+            )}
+
+            <div>
+              <Label className="mb-2 block">
+                {t("schedule.selectTargetWeeks", locale)}
+              </Label>
+              <WeekSelectionCalendar
+                locale={locale}
+                selectedWeeks={selectedTargetWeeks}
+                onSelectedWeeksChange={setSelectedTargetWeeks}
+                selectionMode="multiple"
+                initialMonth={addWeeks(currentWeek, 1)}
+                selectionLabel={t("schedule.selectTargetWeeks", locale)}
+                minWeekStart={addWeeks(currentWeek, 1)}
+              />
+            </div>
+
+            {selectedTargetWeeks.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label>{t("schedule.selectedTargetWeeks", locale)}</Label>
+                  <span className="text-sm text-muted-foreground">
+                    {t("schedule.selectedWeekCount", locale, {
+                      count: selectedTargetWeeks.length,
+                    })}
+                  </span>
+                </div>
+                <div className="max-h-40 space-y-2 overflow-y-auto rounded-md border p-2">
+                  {selectedTargetWeeks.map((targetWeek) => {
+                    const targetWeekStart = startOfWeek(targetWeek, {
+                      weekStartsOn: 1,
+                    });
+                    const targetWeekEnd = endOfWeek(targetWeek, {
+                      weekStartsOn: 1,
+                    });
+                    const targetKey = format(targetWeekStart, "yyyy-MM-dd");
+
+                    return (
+                      <div
+                        key={targetKey}
+                        className="flex min-h-[44px] items-center justify-between gap-2 rounded-md bg-muted/50 px-3"
+                      >
+                        <span className="text-sm font-medium">
+                          {formatWeekRangeWithMeta(
+                            targetWeekStart,
+                            targetWeekEnd
+                          )}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-11 w-11 shrink-0 p-0 touch-manipulation"
+                          onClick={() =>
+                            setSelectedTargetWeeks((weeks) =>
+                              weeks.filter(
+                                (week) =>
+                                  format(
+                                    startOfWeek(week, { weekStartsOn: 1 }),
+                                    "yyyy-MM-dd"
+                                  ) !== targetKey
+                              )
+                            )
+                          }
+                          aria-label={`${t("common.delete", locale)}: ${formatWeekRangeWithMeta(
+                            targetWeekStart,
+                            targetWeekEnd
+                          )}`}
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>{t("schedule.applyWarning", locale)}</AlertTitle>
+              <AlertDescription>
+                {t("schedule.applyWarningDescription", locale)}
+              </AlertDescription>
+            </Alert>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setApplyDialogOpen(false);
+                  setSelectedTargetWeeks([]);
+                }}
+              >
+                {t("common.cancel", locale)}
+              </Button>
+              <Button
+                onClick={() => setApplyWarningDialogOpen(true)}
+                disabled={
+                  !hasCurrentWeekSchedule ||
+                  selectedTargetWeeks.length === 0 ||
+                  isApplyingSchedule
+                }
+              >
+                {t("schedule.applyAction", locale, {
+                  count: selectedTargetWeeks.length,
+                })}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={applyWarningDialogOpen}
+        onOpenChange={setApplyWarningDialogOpen}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("schedule.applyConfirm", locale, {
+                count: selectedTargetWeeks.length,
+              })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("schedule.applyWarningDescription", locale)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>{t("schedule.applyWarning", locale)}</AlertTitle>
+              <AlertDescription>
+                {t("schedule.applyWarningDescription", locale)}
+              </AlertDescription>
+            </Alert>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setApplyWarningDialogOpen(false)}
+                disabled={isApplyingSchedule}
+              >
+                {t("common.cancel", locale)}
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={applyScheduleToSelectedWeeks}
+                disabled={
+                  !hasCurrentWeekSchedule ||
+                  selectedTargetWeeks.length === 0 ||
+                  isApplyingSchedule
+                }
+              >
+                {isApplyingSchedule && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                {isApplyingSchedule
+                  ? t("schedule.processing", locale)
+                  : t("schedule.applyAction", locale, {
+                      count: selectedTargetWeeks.length,
+                    })}
               </Button>
             </div>
           </div>
