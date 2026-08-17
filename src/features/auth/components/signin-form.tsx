@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,10 @@ import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
 import { cn } from "@/lib/utils";
+import {
+  AuthFormDivider,
+  GoogleAuthButton,
+} from "@/features/auth/components/google-auth-button";
 
 import {
   createSignInSchema,
@@ -42,6 +46,7 @@ interface SignInFormProps {
   messageClassName?: string;
   submitButtonClassName?: string;
   passwordToggleClassName?: string;
+  showGoogleAuth?: boolean;
 }
 
 // 로그인 API 호출 함수
@@ -81,11 +86,13 @@ export function SignInForm({
   messageClassName,
   submitButtonClassName,
   passwordToggleClassName,
+  showGoogleAuth = true,
 }: SignInFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const { refreshSession } = useAuth();
   const params = useParams();
+  const searchParams = useSearchParams();
   const locale = (params?.locale as Locale) || defaultLocale;
   const signInSchema = useMemo(() => createSignInSchema(locale), [locale]);
 
@@ -134,6 +141,17 @@ export function SignInForm({
         onSubmit={form.handleSubmit(onSubmit)}
         className={cn("space-y-6", formClassName)}
       >
+        {showGoogleAuth && (
+          <>
+            <GoogleAuthButton
+              intent="signin"
+              locale={locale}
+              nextPath={searchParams.get("redirectTo") || "/dashboard"}
+            />
+            <AuthFormDivider locale={locale} />
+          </>
+        )}
+
         {/* 이메일 필드 */}
         <FormField
           control={form.control}

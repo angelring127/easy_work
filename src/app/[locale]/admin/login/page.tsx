@@ -158,6 +158,7 @@ function AdminSignInContent() {
 
               <SignInForm
                 onSuccess={handleSignInSuccess}
+                showGoogleAuth={false}
                 labelClassName="text-slate-200"
                 inputClassName="border-white/10 bg-slate-950/70 text-white placeholder:text-slate-500 focus-visible:ring-cyan-400/70 focus-visible:ring-offset-slate-900"
                 messageClassName="text-rose-300"

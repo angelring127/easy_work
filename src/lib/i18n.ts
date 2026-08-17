@@ -211,6 +211,16 @@ const translations = {
       "너무 많은 로그인 시도입니다. 잠시 후 다시 시도해주세요",
     "auth.login.error.userNotFound": "등록되지 않은 이메일 주소입니다",
     "auth.login.loading": "로딩 중...",
+    "auth.oauth.signinWithGoogle": "Google로 로그인",
+    "auth.oauth.signupWithGoogle": "Google로 회원가입",
+    "auth.oauth.orEmail": "또는 이메일로 계속",
+    "auth.oauth.error.title": "Google 인증을 완료하지 못했습니다",
+    "auth.oauth.error.start":
+      "Google 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.",
+    "auth.oauth.error.callback":
+      "Google에서 돌아오는 인증 정보를 확인하지 못했습니다. 다시 시도해주세요.",
+    "auth.oauth.error.accountSetup":
+      "계정 초기 설정을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.",
     "auth.logout.success": "로그아웃이 완료되었습니다.",
     "auth.logout.error": "로그아웃 중 오류가 발생했습니다.",
     "auth.signup.title": "새 계정 만들기",
@@ -1665,6 +1675,16 @@ const translations = {
       "Too many sign-in attempts. Please try again later",
     "auth.login.error.userNotFound": "No account found for this email address",
     "auth.login.loading": "Loading...",
+    "auth.oauth.signinWithGoogle": "Sign in with Google",
+    "auth.oauth.signupWithGoogle": "Sign up with Google",
+    "auth.oauth.orEmail": "or continue with email",
+    "auth.oauth.error.title": "Google authentication could not be completed",
+    "auth.oauth.error.start":
+      "Google sign-in could not be started. Please try again shortly.",
+    "auth.oauth.error.callback":
+      "We could not verify the authentication response from Google. Please try again.",
+    "auth.oauth.error.accountSetup":
+      "We could not finish setting up your account. Please try again shortly.",
     "auth.logout.success": "You have been signed out.",
     "auth.logout.error": "An error occurred while signing out.",
     "auth.signup.title": "Create new account",
@@ -3174,6 +3194,16 @@ const translations = {
     "auth.login.error.userNotFound":
       "このメールアドレスのアカウントは見つかりませんでした",
     "auth.login.loading": "読み込み中...",
+    "auth.oauth.signinWithGoogle": "Googleでログイン",
+    "auth.oauth.signupWithGoogle": "Googleで登録",
+    "auth.oauth.orEmail": "またはメールで続行",
+    "auth.oauth.error.title": "Google認証を完了できませんでした",
+    "auth.oauth.error.start":
+      "Googleログインを開始できませんでした。しばらくしてからもう一度お試しください。",
+    "auth.oauth.error.callback":
+      "Googleから返された認証情報を確認できませんでした。もう一度お試しください。",
+    "auth.oauth.error.accountSetup":
+      "アカウントの初期設定を完了できませんでした。しばらくしてからもう一度お試しください。",
     "auth.logout.success": "ログアウトが完了しました。",
     "auth.logout.error": "ログアウト中にエラーが発生しました。",
     "auth.signup.title": "新しいアカウントを作成",

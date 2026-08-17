@@ -24,6 +24,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Info } from "lucide-react";
+import { OAuthErrorNotice } from "@/features/auth/components/oauth-error-notice";
 
 function SignInContent() {
   const { locale } = useParams();
@@ -231,6 +232,8 @@ function SignInContent() {
             </div>
           </div>
         )}
+
+        <OAuthErrorNotice locale={currentLocale} />
 
         {/* 로그인 폼 카드 */}
         <Card>

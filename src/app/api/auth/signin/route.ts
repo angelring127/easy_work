@@ -9,6 +9,7 @@ import {
 import { extractPlatformAdminRole } from "@/lib/auth/platform-admin";
 import { createSignInSchema } from "@/lib/validations/auth";
 import { DEMO_ACCOUNT } from "@/lib/demo-account";
+import { resolveAuthUserRole } from "@/lib/auth/oauth";
 
 function resolveLocale(request: NextRequest, localeParam?: string): Locale {
   if (localeParam && isValidLocale(localeParam)) {
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
           id: data.user?.id,
           email: data.user?.email,
           emailConfirmed: data.user?.email_confirmed_at != null,
-          role: (data.user?.user_metadata?.role as string | undefined) || undefined,
+          role: data.user ? resolveAuthUserRole(data.user) : undefined,
           platformAdminRole: extractPlatformAdminRole(
             (data.user?.user_metadata || {}) as Record<string, unknown>
           ),

@@ -1,5 +1,46 @@
-import { createClient } from "@/lib/supabase/server";
+import {
+  isGoogleOAuthUser,
+  isNewGoogleOAuthUser,
+  resolveAuthUserName,
+  resolveOAuthLocale,
+  resolveOAuthNextPath,
+} from "@/lib/auth/oauth";
+import { createClient, createPureClient } from "@/lib/supabase/server";
+import { UserRole } from "@/types/auth";
 import { NextRequest, NextResponse } from "next/server";
+
+type OAuthIntent = "signin" | "signup";
+
+function resolveIntent(value: string | null): OAuthIntent {
+  return value === "signup" ? "signup" : "signin";
+}
+
+function getRequestOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+
+  if (
+    forwardedHost &&
+    /^[a-z0-9.-]+(?::\d+)?$/i.test(forwardedHost)
+  ) {
+    const protocol = forwardedProto === "http" ? "http" : "https";
+    return `${protocol}://${forwardedHost}`;
+  }
+
+  return request.nextUrl.origin;
+}
+
+function createOAuthErrorRedirect(
+  request: NextRequest,
+  locale: string,
+  intent: OAuthIntent,
+  errorCode: string
+) {
+  const pathname = intent === "signup" ? "signup" : "login";
+  const url = new URL(`/${locale}/${pathname}`, getRequestOrigin(request));
+  url.searchParams.set("oauthError", errorCode);
+  return NextResponse.redirect(url);
+}
 
 // OAuth 콜백 처리 (Google, GitHub 등 소셜 로그인용)
 // 초대 이메일 링크 처리
@@ -7,6 +48,9 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/dashboard";
+  const provider = searchParams.get("provider");
+  const oauthLocale = resolveOAuthLocale(searchParams.get("locale"));
+  const oauthIntent = resolveIntent(searchParams.get("intent"));
   const type = searchParams.get("type");
   const token = searchParams.get("token");
   const redirectTo = searchParams.get("redirect_to");
@@ -17,7 +61,7 @@ export async function GET(request: NextRequest) {
     token: !!token,
     redirectTo,
     next,
-    url: request.url,
+    provider,
   });
 
   if (code) {
@@ -25,6 +69,65 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && data.user) {
+      if (provider === "google") {
+        if (!isGoogleOAuthUser(data.user)) {
+          await supabase.auth.signOut();
+          return createOAuthErrorRedirect(
+            request,
+            oauthLocale,
+            oauthIntent,
+            "callback"
+          );
+        }
+
+        if (isNewGoogleOAuthUser(data.user)) {
+          const adminClient = await createPureClient();
+          const { error: setupError } =
+            await adminClient.auth.admin.updateUserById(data.user.id, {
+              app_metadata: {
+                ...data.user.app_metadata,
+                role: UserRole.MASTER,
+              },
+              user_metadata: {
+                ...data.user.user_metadata,
+                name: resolveAuthUserName(data.user),
+              },
+            });
+
+          if (setupError) {
+            console.error("Google OAuth 사용자 초기화 실패", {
+              message: setupError.message,
+            });
+            await supabase.auth.signOut();
+            return createOAuthErrorRedirect(
+              request,
+              oauthLocale,
+              oauthIntent,
+              "account_setup"
+            );
+          }
+
+          const { error: refreshError } = await supabase.auth.refreshSession();
+          if (refreshError) {
+            console.error("Google OAuth 세션 갱신 실패", {
+              message: refreshError.message,
+            });
+            await supabase.auth.signOut();
+            return createOAuthErrorRedirect(
+              request,
+              oauthLocale,
+              oauthIntent,
+              "account_setup"
+            );
+          }
+        }
+
+        const nextPath = resolveOAuthNextPath(oauthLocale, next);
+        return NextResponse.redirect(
+          new URL(nextPath, getRequestOrigin(request))
+        );
+      }
+
       // 초대 이메일로 접근한 경우
       if (
         type === "invite" ||
@@ -100,8 +203,29 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(`${origin}${next}`);
       }
     }
+
+    if (provider === "google") {
+      console.error("Google OAuth 콜백 처리 실패", {
+        message: error?.message || "Missing authenticated user",
+      });
+      return createOAuthErrorRedirect(
+        request,
+        oauthLocale,
+        oauthIntent,
+        "callback"
+      );
+    }
   }
 
   // 인증 실패 시 에러 페이지로 리다이렉트
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  if (provider === "google") {
+    return createOAuthErrorRedirect(
+      request,
+      oauthLocale,
+      oauthIntent,
+      "callback"
+    );
+  }
+
+  return NextResponse.redirect(`${origin}/${oauthLocale}/login`);
 }

@@ -15,6 +15,8 @@ import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { type AuthApiResponse } from "@/lib/validations/auth";
 import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
+import { OAuthErrorNotice } from "@/features/auth/components/oauth-error-notice";
+import { Suspense } from "react";
 
 export default function SignUpPage() {
   const { locale } = useParams();
@@ -54,6 +56,10 @@ export default function SignUpPage() {
             </Link>
           </p>
         </div>
+
+        <Suspense fallback={null}>
+          <OAuthErrorNotice locale={currentLocale} />
+        </Suspense>
 
         {/* 회원가입 폼 카드 */}
         <Card>

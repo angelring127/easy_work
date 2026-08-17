@@ -26,6 +26,10 @@ import {
 } from "@/lib/validations/auth";
 import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
+import {
+  AuthFormDivider,
+  GoogleAuthButton,
+} from "@/features/auth/components/google-auth-button";
 
 interface SignUpFormProps {
   onSuccess?: (data: AuthApiResponse) => void;
@@ -104,6 +108,13 @@ export function SignUpForm({ onSuccess, onError }: SignUpFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <GoogleAuthButton
+          intent="signup"
+          locale={locale}
+          nextPath="/dashboard"
+        />
+        <AuthFormDivider locale={locale} />
+
         {/* 이메일 필드 */}
         <FormField
           control={form.control}

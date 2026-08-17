@@ -14,12 +14,16 @@ import {
   clearLocalSupabaseSession,
   isInvalidRefreshTokenError,
 } from "@/lib/auth/session-error";
-import { UserRole, type UserProfile } from "@/types/auth";
+import { type UserProfile } from "@/types/auth";
 import {
   canReadAdminConsole,
   extractPlatformAdminRole,
 } from "@/lib/auth/platform-admin";
 import { defaultLocale } from "@/lib/i18n-config";
+import {
+  resolveAuthUserName,
+  resolveAuthUserRole,
+} from "@/lib/auth/oauth";
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -80,16 +84,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!supabaseUser) return null;
 
       // 메타데이터에서 역할 정보 가져오기 (기본값: PART_TIMER)
-      const role =
-        (supabaseUser.user_metadata?.role as UserRole) || UserRole.PART_TIMER;
+      const role = resolveAuthUserRole(supabaseUser);
 
       return {
         id: supabaseUser.id,
         email: supabaseUser.email || "",
-        name:
-          supabaseUser.user_metadata?.name ||
-          supabaseUser.email?.split("@")[0] ||
-          "",
+        name: resolveAuthUserName(supabaseUser),
         role,
         platform_admin_role: extractPlatformAdminRole(
           (supabaseUser.user_metadata || {}) as Record<string, unknown>

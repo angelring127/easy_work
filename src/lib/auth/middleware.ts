@@ -12,6 +12,10 @@ import {
   canWriteAdminConsole,
   extractPlatformAdminRole,
 } from "@/lib/auth/platform-admin";
+import {
+  resolveAuthUserName,
+  resolveAuthUserRole,
+} from "@/lib/auth/oauth";
 
 /**
  * API 라우트 권한 확인 결과
@@ -77,8 +81,8 @@ export async function checkAuth(
     const userProfile: UserProfile = {
       id: user.id,
       email: user.email || "",
-      name: user.user_metadata?.name || user.email?.split("@")[0] || "",
-      role: (user.user_metadata?.role as UserRole) || UserRole.PART_TIMER,
+      name: resolveAuthUserName(user),
+      role: resolveAuthUserRole(user),
       platform_admin_role: extractPlatformAdminRole(
         (user.user_metadata || {}) as Record<string, unknown>
       ),
