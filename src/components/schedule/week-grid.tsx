@@ -1202,6 +1202,22 @@ export function WeekGrid({
     return result;
   };
 
+  const getWeekCopyErrorMessage = (error: unknown) => {
+    const message = error instanceof Error ? error.message : "";
+
+    if (message === "No valid schedules to copy") {
+      return t("schedule.copyPreviewEmpty", locale);
+    }
+    if (message === "Source and target weeks must be different") {
+      return t("schedule.copySameWeekError", locale);
+    }
+    if (message === "Insufficient permissions" || message === "unauthorized") {
+      return t("schedule.copyPermissionError", locale);
+    }
+
+    return t("schedule.copyError", locale);
+  };
+
   const applyScheduleToSelectedWeeks = async () => {
     if (selectedTargetWeeks.length === 0) return;
 
@@ -4503,7 +4519,7 @@ export function WeekGrid({
                     console.error("스케줄 복사 오류:", error);
                     toast({
                       title: t("common.error", locale),
-                      description: t("schedule.copyError", locale),
+                      description: getWeekCopyErrorMessage(error),
                       variant: "destructive",
                     });
                   } finally {

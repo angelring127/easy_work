@@ -1331,6 +1331,9 @@ const translations = {
     "schedule.copyWarning": "현재 주 스케줄을 교체합니다",
     "schedule.copySuccess": "스케줄을 가져왔습니다",
     "schedule.copyError": "스케줄을 가져오지 못했습니다",
+    "schedule.copySameWeekError":
+      "현재 주와 같은 주에서는 스케줄을 가져올 수 없습니다",
+    "schedule.copyPermissionError": "스케줄을 변경할 권한이 없습니다",
     "schedule.copyConfirm": "현재 주 스케줄을 교체할까요?",
     "schedule.copyConfirmDescription":
       "현재 주에 등록된 모든 스케줄을 삭제한 뒤 선택한 주의 스케줄을 가져옵니다.",
@@ -2777,6 +2780,10 @@ const translations = {
     "schedule.copyWarning": "The current week's schedule will be replaced",
     "schedule.copySuccess": "Schedule imported successfully",
     "schedule.copyError": "Failed to import the schedule",
+    "schedule.copySameWeekError":
+      "Choose a different week from the current week",
+    "schedule.copyPermissionError":
+      "You do not have permission to change this schedule",
     "schedule.copyConfirm": "Replace the current week's schedule?",
     "schedule.copyConfirmDescription":
       "All schedules in the current week will be deleted, then the selected week's schedule will be imported.",
@@ -4458,6 +4465,10 @@ const translations = {
     "schedule.copyWarning": "現在の週のスケジュールを置き換えます",
     "schedule.copySuccess": "スケジュールを取り込みました",
     "schedule.copyError": "スケジュールを取り込めませんでした",
+    "schedule.copySameWeekError":
+      "現在の週とは別の週を選択してください",
+    "schedule.copyPermissionError":
+      "このスケジュールを変更する権限がありません",
     "schedule.copyConfirm": "現在の週のスケジュールを置き換えますか？",
     "schedule.copyConfirmDescription":
       "現在の週に登録されているスケジュールをすべて削除した後、選択した週のスケジュールを取り込みます。",
