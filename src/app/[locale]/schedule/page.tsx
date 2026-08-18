@@ -91,7 +91,7 @@ interface BusinessHour {
 export default function SchedulePage() {
   const { locale } = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { currentStore } = useStore();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -138,12 +138,7 @@ export default function SchedulePage() {
 
   // Logout handler
   const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push(`/${locale}/login`);
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
+    await signOut();
   };
 
   // 週の開始日と終了日を計算

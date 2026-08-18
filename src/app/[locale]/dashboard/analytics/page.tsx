@@ -15,17 +15,12 @@ export default function AnalyticsPage() {
   const { locale } = useParams();
   const currentLocale = locale as Locale;
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { currentStore } = useStore();
   const { canViewAnalytics, isManager } = useAdminAccess();
 
   const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push(`/${locale}/login`);
-    } catch (logoutError) {
-      console.error("Logout error:", logoutError);
-    }
+    await signOut();
   };
 
   return (
