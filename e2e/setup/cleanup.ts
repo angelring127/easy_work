@@ -1,7 +1,4 @@
-import * as dotenv from 'dotenv';
 import { cleanupTestData, deleteTestUser } from '../utils/database';
-
-dotenv.config({ path: '.env.test' });
 
 const TEST_USERS = [
   process.env.TEST_MASTER_EMAIL || 'test-master@workeasy.test',

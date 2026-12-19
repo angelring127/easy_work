@@ -41,7 +41,7 @@ function createInviteFormSchema(locale: Locale) {
   return z.object({
     email: z.string().email(t("auth.login.validation.invalidEmail", locale)),
     role: z.enum(["SUB_MANAGER", "PART_TIMER"], {
-      errorMap: () => ({ message: t("invite.rolePlaceholder", locale) }),
+      error: () => t("invite.rolePlaceholder", locale),
     }),
     store_id: z.string().min(1, t("invites.form.storeRequired", locale)),
   });

@@ -80,7 +80,7 @@ export function StoreForm({
     formState: { errors },
     setValue,
     watch,
-  } = useForm<StoreFormData>({
+  } = useForm<z.input<typeof storeFormSchema>, unknown, StoreFormData>({
     resolver: zodResolver(storeFormSchema),
     defaultValues: {
       name: storeData?.name || "",

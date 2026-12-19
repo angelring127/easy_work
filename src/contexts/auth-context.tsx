@@ -23,6 +23,8 @@ import { defaultLocale } from "@/lib/i18n-config";
 import {
   resolveAuthUserName,
   resolveAuthUserRole,
+  resolveOAuthLocale,
+  resolveOAuthNextPath,
 } from "@/lib/auth/oauth";
 
 interface AuthContextType {
@@ -91,9 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: supabaseUser.email || "",
         name: resolveAuthUserName(supabaseUser),
         role,
-        platform_admin_role: extractPlatformAdminRole(
-          (supabaseUser.user_metadata || {}) as Record<string, unknown>
-        ),
+        platform_admin_role: extractPlatformAdminRole(supabaseUser),
         created_at: supabaseUser.created_at,
         updated_at: supabaseUser.updated_at || supabaseUser.created_at,
       };
@@ -316,7 +316,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               "AuthContext: 로그인/회원가입에서 대시보드로 리다이렉트"
             );
           }
-          window.location.href = `/${currentLocale}/dashboard`;
+          const redirectTo = new URLSearchParams(window.location.search).get("redirectTo");
+          window.location.href = resolveOAuthNextPath(resolveOAuthLocale(currentLocale), redirectTo);
         }
         // 대시보드에 이미 있는 경우 상태만 업데이트 (새로고침 제거)
         else if (currentPath.includes("/dashboard")) {

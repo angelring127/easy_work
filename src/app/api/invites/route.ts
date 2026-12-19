@@ -30,7 +30,7 @@ const createCreateInviteSchema = (locale: Locale) =>
   z.object({
     email: z.string().email(t("auth.login.validation.invalidEmail", locale)),
     role: z.enum(["SUB_MANAGER", "PART_TIMER"], {
-      errorMap: () => ({ message: t("invite.rolePlaceholder", locale) }),
+      error: () => t("invite.rolePlaceholder", locale),
     }),
     store_id: z.string().uuid(t("invites.form.storeRequired", locale)),
     locale: z.string().optional(),
@@ -190,7 +190,7 @@ async function createInvite(
         {
           success: false,
           error: t("auth.login.validation.invalidData", defaultLocale),
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

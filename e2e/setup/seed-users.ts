@@ -1,7 +1,4 @@
-import * as dotenv from 'dotenv';
 import { createTestUser, getAdminClient } from '../utils/database';
-
-dotenv.config({ path: '.env.test' });
 
 const TEST_USERS = [
   {
@@ -42,7 +39,7 @@ async function seedTestUsers() {
 
     for (const testUser of TEST_USERS) {
       try {
-        await createTestUser(testUser.email, testUser.password);
+        await createTestUser(testUser.email, testUser.password, testUser.role);
         console.log(`✓ ${testUser.role} user created/verified: ${testUser.email}`);
       } catch (error) {
         console.error(`✗ Failed to create ${testUser.role} user:`, error);

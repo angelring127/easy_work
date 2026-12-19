@@ -51,6 +51,8 @@ test("resolveOAuthNextPath localizes relative paths and rejects unsafe redirects
   assert.equal(resolveOAuthNextPath("ja", "https://evil.test"), "/ja/dashboard");
   assert.equal(resolveOAuthNextPath("ja", "//evil.test"), "/ja/dashboard");
   assert.equal(resolveOAuthNextPath("ko", "/\\evil.test"), "/ko/dashboard");
+  assert.equal(resolveOAuthNextPath("ja", "/invites/setup-password/abc"), "/ja/invites/setup-password/abc");
+  assert.equal(resolveOAuthNextPath("en", "/invites/setup-password?token=abc"), "/en/invites/setup-password?token=abc");
 });
 
 test("isNewGoogleOAuthUser only accepts newly created unassigned Google users", () => {

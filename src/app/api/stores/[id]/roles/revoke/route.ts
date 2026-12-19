@@ -31,7 +31,7 @@ async function revokeUserRole(
         {
           success: false,
           error: t("auth.login.validation.invalidData", locale),
-          details: validationResult.error.errors,
+          details: validationResult.error.issues,
         },
         { status: 400 }
       );

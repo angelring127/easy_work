@@ -193,7 +193,7 @@ async function updateStore(
         {
           success: false,
           error: "입력 데이터가 올바르지 않습니다",
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

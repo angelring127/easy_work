@@ -194,7 +194,7 @@ async function acceptInvite(
         {
           success: false,
           error: t("auth.login.validation.invalidData", locale),
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

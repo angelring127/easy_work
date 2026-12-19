@@ -35,12 +35,6 @@ export default function VerifyEmailPage() {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   const token = searchParams.get("token");
-  const type = searchParams.get("type");
-
-  console.log("=== VerifyEmailPage 시작 ===");
-  console.log("verify-email 페이지 로드:", { token, type });
-  console.log("현재 URL:", window.location.href);
-  console.log("URL 해시:", window.location.hash);
 
   useEffect(() => {
     console.log("=== VerifyEmailPage useEffect 시작 ===");
@@ -51,11 +45,6 @@ export default function VerifyEmailPage() {
 
         // URL 해시 확인 및 처리 (즉시 실행)
         const hash = window.location.hash;
-        console.log("VerifyEmailPage: URL 해시 확인", {
-          hash: hash.substring(0, 100) + "...",
-          fullUrl: window.location.href,
-          hasAccessToken: hash.includes("access_token"),
-        });
 
         if (hash && hash.includes("access_token")) {
           const urlParams = new URLSearchParams(hash.substring(1));
@@ -96,21 +85,12 @@ export default function VerifyEmailPage() {
               const tokenFromMetadata = data.user.user_metadata?.token_hash;
               const tokenToUse = token || tokenFromMetadata;
 
-              console.log("토큰 확인:", {
-                urlToken: token,
-                metadataToken: tokenFromMetadata,
-                tokenToUse,
-              });
 
               // 토큰으로 초대 정보 조회
               if (tokenToUse) {
                 try {
-                  console.log("토큰으로 초대 정보 조회 시도:", {
-                    token: tokenToUse,
-                  });
-
                   const response = await fetch(
-                    `/api/invitations/info?token=${tokenToUse}`
+                    `/api/invitations/info?${new URLSearchParams({ token: tokenToUse, locale: currentLocale })}`
                   );
                   const result = await response.json();
 
@@ -365,20 +345,22 @@ export default function VerifyEmailPage() {
         throw new Error(updateError.message);
       }
 
-      // 초대 수락 처리
-      if (token) {
+      // 초대 수락 처리 (이메일 링크가 메타데이터에만 토큰을 전달하는 경우 포함)
+      const invitationToken = token || user?.user_metadata?.token_hash;
+      if (invitationToken) {
         const requestBody = {
-          tokenHash: token,
+          tokenHash: invitationToken,
           name:
             user?.user_metadata?.name ||
             user?.email?.split("@")[0] ||
             t("availability.user", currentLocale),
           password: password,
+          locale: currentLocale,
         };
 
         console.log("=== 초대 수락 API 호출 시작 ===");
         console.log("초대 수락 API 요청:", {
-          tokenHash: token,
+          hasTokenHash: true,
           name: requestBody.name,
           passwordLength: password.length,
           timestamp: new Date().toISOString(),

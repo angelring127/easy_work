@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
+import { loadTestEnvironment } from './e2e/utils/test-environment';
 
-dotenv.config({ path: '.env.test' });
+loadTestEnvironment();
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 const appPort = new URL(appUrl).port || '3000';
@@ -33,7 +33,7 @@ export default defineConfig({
     : {
         command: `npm run dev -- --port ${appPort}`,
         url: appUrl,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 120 * 1000,
       },
 });

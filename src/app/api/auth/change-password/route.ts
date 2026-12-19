@@ -77,7 +77,7 @@ async function changePassword(
       return NextResponse.json(
         {
           success: false,
-          error: error.errors[0].message,
+          error: error.issues[0].message,
         },
         { status: 400 }
       );

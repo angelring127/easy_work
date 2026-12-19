@@ -304,9 +304,7 @@ export async function getAdminUsers(options: AdminQueryOptions) {
   const adminClient = await createPureClient();
 
   let items: AdminUserItem[] = allUsers.map((user) => {
-    const platformRole = extractPlatformAdminRole(
-      (user.user_metadata || {}) as Record<string, unknown>
-    );
+    const platformRole = extractPlatformAdminRole(user);
 
     return {
       id: user.id,

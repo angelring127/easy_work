@@ -120,9 +120,7 @@ export async function POST(request: NextRequest) {
           email: data.user?.email,
           emailConfirmed: data.user?.email_confirmed_at != null,
           role: data.user ? resolveAuthUserRole(data.user) : undefined,
-          platformAdminRole: extractPlatformAdminRole(
-            (data.user?.user_metadata || {}) as Record<string, unknown>
-          ),
+          platformAdminRole: extractPlatformAdminRole(data.user),
         },
         session: {
           accessToken: data.session?.access_token,

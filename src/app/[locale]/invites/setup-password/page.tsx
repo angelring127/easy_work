@@ -35,13 +35,6 @@ export default function SetupPasswordPage() {
   const locale = params.locale as Locale;
   const token = searchParams.get("token");
 
-  console.log("=== /invites/setup-password/page.tsx 로드됨 (쿼리 파라미터 버전) ===");
-  console.log("페이지 파라미터:", {
-    locale,
-    token,
-    fullUrl: typeof window !== "undefined" ? window.location.href : "SSR",
-  });
-
   useEffect(() => {
     const checkUserAndInvitation = async () => {
       try {
@@ -58,7 +51,10 @@ export default function SetupPasswordPage() {
             description: t("invite.setupPassword.loginRequired", locale),
             variant: "destructive",
           });
-          router.push(`/${locale}/login`);
+          const loginPath = token
+            ? `/${locale}/login?${new URLSearchParams({ redirectTo: `/invites/setup-password?${new URLSearchParams({ token })}` })}`
+            : `/${locale}/login`;
+          router.push(loginPath);
           return;
         }
 

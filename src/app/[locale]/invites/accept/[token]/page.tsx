@@ -25,8 +25,6 @@ export default function AcceptInvitationPage({
   useEffect(() => {
     const handleInvitation = async () => {
       try {
-        console.log("초대 링크 처리 시작:", { token });
-
         // URL 해시에서 토큰이 있는지 확인
         const hash = window.location.hash;
 
@@ -66,14 +64,14 @@ export default function AcceptInvitationPage({
             }
 
             // verify-email 페이지로 리다이렉트
-            router.push(`/${locale}/invites/verify-email?token=${token}`);
+            router.push(`/${locale}/invites/verify-email?${new URLSearchParams({ token })}`);
             return;
           }
         }
 
         // 기존 토큰만 있는 경우 (레거시 지원)
         console.log("기존 토큰 감지, verify-email로 리다이렉트");
-        router.push(`/${locale}/invites/verify-email?token=${token}`);
+        router.push(`/${locale}/invites/verify-email?${new URLSearchParams({ token })}`);
       } catch (error) {
         console.error("초대 링크 처리 실패:", error);
         toast({

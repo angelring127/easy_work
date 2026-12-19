@@ -25,6 +25,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Info } from "lucide-react";
 import { OAuthErrorNotice } from "@/features/auth/components/oauth-error-notice";
+import { resolveOAuthNextPath } from "@/lib/auth/oauth";
 
 function SignInContent() {
   const { locale } = useParams();
@@ -163,18 +164,16 @@ function SignInContent() {
     const hasInviteHash = window.location.hash.includes("access_token");
 
     if (!loading && user && !isProcessingInvite && !hasInviteHash) {
-      const redirectTo = searchParams.get("redirectTo") || "/dashboard";
-      const fullRedirectTo = `/${locale}${redirectTo}`;
+      const fullRedirectTo = resolveOAuthNextPath(currentLocale, searchParams.get("redirectTo"));
       console.log("LoginPage: 이미 로그인됨, 리다이렉트", { fullRedirectTo });
       router.replace(fullRedirectTo);
     }
-  }, [user, loading, router, locale, searchParams, isProcessingInvite]);
+  }, [user, loading, router, currentLocale, searchParams, isProcessingInvite]);
 
   const handleSignInSuccess = (data: AuthApiResponse) => {
     console.log("LoginPage: 로그인 성공 콜백", { data });
     // 원래 접근하려던 페이지로 리다이렉트, 없으면 대시보드로
-    const redirectTo = searchParams.get("redirectTo") || "/dashboard";
-    const fullRedirectTo = `/${locale}${redirectTo}`;
+    const fullRedirectTo = resolveOAuthNextPath(currentLocale, searchParams.get("redirectTo"));
     console.log("LoginPage: 로그인 성공 후 리다이렉트", { fullRedirectTo });
     router.replace(fullRedirectTo);
   };

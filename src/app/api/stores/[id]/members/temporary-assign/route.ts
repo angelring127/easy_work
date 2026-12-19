@@ -31,7 +31,7 @@ async function assignTemporaryWork(
         {
           success: false,
           error: "잘못된 요청 데이터입니다",
-          details: validationResult.error.errors,
+          details: validationResult.error.issues,
         },
         { status: 400 }
       );

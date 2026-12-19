@@ -83,9 +83,7 @@ export async function checkAuth(
       email: user.email || "",
       name: resolveAuthUserName(user),
       role: resolveAuthUserRole(user),
-      platform_admin_role: extractPlatformAdminRole(
-        (user.user_metadata || {}) as Record<string, unknown>
-      ),
+      platform_admin_role: extractPlatformAdminRole(user),
       created_at: user.created_at,
       updated_at: user.updated_at || user.created_at,
     };

@@ -29,24 +29,16 @@ export default function SetupPasswordPage() {
   const token = params.token as string;
   const locale = params.locale as Locale;
 
-  console.log("=== /invites/setup-password/[token]/page.tsx 로드됨 (경로 파라미터 버전) ===");
-  console.log("페이지 파라미터:", {
-    locale,
-    token,
-    fullUrl: typeof window !== "undefined" ? window.location.href : "SSR",
-  });
-
   useEffect(() => {
+    const loginPath = `/${locale}/login?${new URLSearchParams({
+      redirectTo: `/invites/setup-password/${encodeURIComponent(token)}`,
+    })}`;
     const checkUser = async () => {
       console.log("[token]/page.tsx - checkUser 시작");
       const supabase = createClient();
 
       // URL 해시 확인 및 처리
       const hash = window.location.hash;
-      console.log("SetupPasswordPage: URL 해시 확인", {
-        hash: hash.substring(0, 100) + "...",
-        fullUrl: window.location.href,
-      });
 
       if (hash && hash.includes("access_token")) {
         const urlParams = new URLSearchParams(hash.substring(1));
@@ -135,7 +127,7 @@ export default function SetupPasswordPage() {
                     description: t("invite.setupPassword.loginRequired", locale),
                     variant: "destructive",
                   });
-                  router.push(`/${locale}/login`);
+                  router.push(loginPath);
                   return;
                 }
               } else {
@@ -144,7 +136,7 @@ export default function SetupPasswordPage() {
                   description: t("invite.setupPassword.loginRequired", locale),
                   variant: "destructive",
                 });
-                router.push(`/${locale}/login`);
+                router.push(loginPath);
                 return;
               }
             } else {
@@ -153,7 +145,7 @@ export default function SetupPasswordPage() {
                 description: t("invite.setupPassword.loginRequired", locale),
                 variant: "destructive",
               });
-              router.push(`/${locale}/login`);
+              router.push(loginPath);
               return;
             }
           } else {
@@ -162,7 +154,7 @@ export default function SetupPasswordPage() {
               description: t("invite.setupPassword.loginRequired", locale),
               variant: "destructive",
             });
-            router.push(`/${locale}/login`);
+            router.push(loginPath);
             return;
           }
         } else if (!user) {
@@ -171,7 +163,7 @@ export default function SetupPasswordPage() {
             description: t("invite.setupPassword.loginRequired", locale),
             variant: "destructive",
           });
-          router.push(`/${locale}/login`);
+          router.push(loginPath);
           return;
         } else {
           console.log("사용자 정보 설정:", {

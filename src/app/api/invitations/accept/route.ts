@@ -51,13 +51,13 @@ async function acceptInvitation(request: NextRequest): Promise<NextResponse> {
     if (!validationResult.success) {
       console.error(
         "초대 수락 API - 검증 실패:",
-        validationResult.error.errors
+        validationResult.error.issues
       );
       return NextResponse.json(
         {
           success: false,
           error: t("auth.login.validation.invalidData", locale),
-          details: validationResult.error.errors,
+          details: validationResult.error.issues,
         },
         { status: 400 }
       );

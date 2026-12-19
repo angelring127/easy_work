@@ -105,11 +105,11 @@ async function listAllUsers() {
 async function provisionAdmin() {
   loadEnvironment();
 
+  const rolesOnly = process.argv.includes("--roles-only");
   const adminEmail = requireEnv("ADMIN_EMAIL");
-  const adminPassword = requireEnv("ADMIN_PASSWORD");
   const adminName = process.env.ADMIN_NAME?.trim() || DEFAULT_ADMIN_NAME;
   const platformAdminRole = parsePlatformAdminRole(
-    process.env.ADMIN_PLATFORM_ROLE?.trim()
+    rolesOnly ? requireEnv("ADMIN_PLATFORM_ROLE") : process.env.ADMIN_PLATFORM_ROLE?.trim()
   );
   const userRole = parseUserRole(process.env.ADMIN_USER_ROLE?.trim());
 
@@ -118,11 +118,40 @@ async function provisionAdmin() {
     user => user.email?.toLowerCase() === adminEmail.toLowerCase()
   );
 
+  const appMetadata = {
+    ...(existingUser?.app_metadata || {}),
+    role: userRole,
+    platform_admin_role: platformAdminRole,
+  };
+
+  if (rolesOnly) {
+    if (!existingUser) {
+      throw new Error("Existing administrator not found for ADMIN_EMAIL");
+    }
+    if (!existingUser.email_confirmed_at) {
+      throw new Error("Existing administrator must have a confirmed email");
+    }
+
+    const { error } = await adminClient.auth.admin.updateUserById(existingUser.id, {
+      app_metadata: {
+        ...existingUser.app_metadata,
+        platform_admin_role: platformAdminRole,
+      },
+      user_metadata: { platform_admin_role: null },
+    });
+    if (error) {
+      throw new Error(`Failed to migrate admin roles: ${error.message}`);
+    }
+    console.log("Admin roles updated successfully");
+    return;
+  }
+
+  const adminPassword = requireEnv("ADMIN_PASSWORD");
   const userMetadata = {
     ...(existingUser?.user_metadata || {}),
     name: adminName,
     role: userRole,
-    platform_admin_role: platformAdminRole,
+    platform_admin_role: null,
   };
 
   if (existingUser) {
@@ -131,6 +160,7 @@ async function provisionAdmin() {
       {
         password: adminPassword,
         email_confirm: true,
+        app_metadata: appMetadata,
         user_metadata: userMetadata,
       }
     );
@@ -151,6 +181,7 @@ async function provisionAdmin() {
     email: adminEmail,
     password: adminPassword,
     email_confirm: true,
+    app_metadata: appMetadata,
     user_metadata: userMetadata,
   });
 

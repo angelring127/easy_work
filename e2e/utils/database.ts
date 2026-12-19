@@ -1,14 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
+import { loadTestEnvironment } from './test-environment';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-if (!supabaseUrl || !supabaseServiceKey) {
-  throw new Error('Missing Supabase environment variables for testing');
-}
+loadTestEnvironment();
 
 export const getAdminClient = () => {
-  return createClient(supabaseUrl, supabaseServiceKey, {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
@@ -32,13 +28,20 @@ export const cleanupTestData = async (prefix: string) => {
     .ilike('name', `${prefix}%`);
 };
 
-export const createTestUser = async (email: string, password: string) => {
+export const createTestUser = async (email: string, password: string, role?: string) => {
   const adminClient = getAdminClient();
 
   const { data: existingUser } = await adminClient.auth.admin.listUsers();
   const existing = existingUser?.users.find(u => u.email === email);
 
   if (existing) {
+    if (role && existing.app_metadata?.role !== role) {
+      const { data, error } = await adminClient.auth.admin.updateUserById(existing.id, {
+        app_metadata: { ...existing.app_metadata, role },
+      });
+      if (error) throw new Error(`Failed to set test user role: ${error.message}`);
+      return data.user;
+    }
     console.log(`User ${email} already exists`);
     return existing;
   }
@@ -47,6 +50,7 @@ export const createTestUser = async (email: string, password: string) => {
     email,
     password,
     email_confirm: true,
+    ...(role ? { app_metadata: { role } } : {}),
   });
 
   if (error) {

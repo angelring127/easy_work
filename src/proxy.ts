@@ -71,7 +71,8 @@ export async function proxy(request: NextRequest) {
     }
 
     // 언어 프리픽스 추가하여 리다이렉트
-    const newUrl = new URL(`/${locale}${pathname}`, request.url);
+    const newUrl = request.nextUrl.clone();
+    newUrl.pathname = `/${locale}${pathname}`;
     return NextResponse.redirect(newUrl);
   }
 
@@ -91,9 +92,13 @@ export async function proxy(request: NextRequest) {
     "/auth",
     "/invites/error",
     "/invites/verify-email",
+    "/invites/setup-password",
   ];
 
-  const isPublicPath = publicPaths.some(
+  const isInvitationEntry = /^\/invites\/(accept|setup-password)\/[^/]+\/?$/.test(
+    pathWithoutLocale
+  );
+  const isPublicPath = isInvitationEntry || publicPaths.some(
     (path) =>
       pathWithoutLocale === path ||
       pathWithoutLocale.startsWith("/auth") ||

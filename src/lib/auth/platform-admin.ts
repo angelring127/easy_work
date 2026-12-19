@@ -1,4 +1,5 @@
 import { PlatformAdminRole } from "@/types/auth";
+import type { User } from "@supabase/supabase-js";
 
 export const PLATFORM_ADMIN_READ_ROLES: PlatformAdminRole[] = [
   PlatformAdminRole.SYSTEM_ADMIN,
@@ -25,9 +26,9 @@ export function isPlatformAdminRole(
 }
 
 export function extractPlatformAdminRole(
-  metadata: Record<string, unknown> | null | undefined
+  user: Pick<User, "app_metadata"> | null | undefined
 ): PlatformAdminRole | null {
-  const rawRole = metadata?.platform_admin_role;
+  const rawRole = user?.app_metadata?.platform_admin_role;
   if (!isPlatformAdminRole(rawRole)) {
     return null;
   }

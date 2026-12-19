@@ -45,6 +45,10 @@ cp .env.test.example .env.test
 
 Edit `.env.test` and add your credentials:
 
+Use a separate Supabase project. The test runner and seed/cleanup scripts require
+`.env.test`, reject placeholder credentials and refuse the Supabase URL configured
+in `.env.local`. The test server starts separately with the explicit test values.
+
 ```env
 # Supabase Staging Environment
 NEXT_PUBLIC_SUPABASE_URL=https://your-staging-project.supabase.co
