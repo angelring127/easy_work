@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { t, type Locale } from "@/lib/i18n";
 import { defaultLocale } from "@/lib/i18n-config";
+import { hasManagedAttendanceStore } from "@/lib/attendance/analytics";
 
 type DashboardNavItem = {
   key: string;
@@ -182,7 +183,7 @@ export default function DashboardPage() {
       label: t("dashboard.analytics", currentLocale),
       icon: BarChart3,
       onClick: () => router.push(`/${locale}/dashboard/analytics`),
-      disabled: !(canViewAnalytics || isManager),
+      disabled: !(canViewAnalytics || isManager || hasManagedAttendanceStore(accessibleStores, user?.id)),
     });
 
     if (canManageStore && currentStore) {
@@ -252,6 +253,7 @@ export default function DashboardPage() {
 
     return groups;
   }, [
+    accessibleStores,
     canManageStore,
     canManageUsers,
     canViewAnalytics,

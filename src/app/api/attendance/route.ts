@@ -8,6 +8,11 @@ const querySchema = z.object({
   date: date.optional(),
   to: date.optional(),
 });
+const analyticsQuerySchema = z.object({
+  storeId: z.string().uuid().optional(),
+  date,
+  to: date,
+});
 const mutationSchema = z.object({
   storeId: z.string().uuid(),
   action: z.enum([
@@ -66,8 +71,9 @@ function rpcError(error: { code: string; message: string }) {
 }
 
 export async function GET(request: NextRequest) {
-  const parsed = querySchema.safeParse({
-    storeId: request.nextUrl.searchParams.get("store_id"),
+  const analytics = request.nextUrl.searchParams.get("scope") === "analytics";
+  const parsed = (analytics ? analyticsQuerySchema : querySchema).safeParse({
+    storeId: request.nextUrl.searchParams.get("store_id") ?? undefined,
     date: request.nextUrl.searchParams.get("date") ?? undefined,
     to: request.nextUrl.searchParams.get("to") ?? undefined,
   });
@@ -75,11 +81,17 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return fail("unauthorized", 401);
-  const { data, error } = await supabase.rpc("attendance_overview", {
-    p_store: parsed.data.storeId,
-    p_date: parsed.data.date,
-    p_to: parsed.data.to,
-  });
+  const { data, error } = analytics
+    ? await supabase.rpc("attendance_analytics", {
+        p_from: parsed.data.date,
+        p_to: parsed.data.to,
+        p_store: parsed.data.storeId,
+      })
+    : await supabase.rpc("attendance_overview", {
+        p_store: parsed.data.storeId,
+        p_date: parsed.data.date,
+        p_to: parsed.data.to,
+      });
   if (error) return rpcError(error);
   return NextResponse.json(
     { success: true, data },

@@ -475,6 +475,10 @@ export interface Database {
         Args: { p_store: string; p_date?: string; p_to?: string };
         Returns: Json;
       };
+      attendance_analytics: {
+        Args: { p_from: string; p_to: string; p_store?: string };
+        Returns: Json;
+      };
       attendance_mutate: {
         Args: { p_store: string; p_payload: Json };
         Returns: string;

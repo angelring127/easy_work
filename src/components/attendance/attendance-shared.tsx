@@ -10,6 +10,7 @@ import {
   elapsedSeconds,
   localDateTime,
   type AttendanceEvent,
+  type AttendanceAnalyticsOverview,
   type AttendanceOverview,
   type AttendanceRow,
   type AttendanceSnapshot,
@@ -60,6 +61,34 @@ export function useAttendance(
       return result.data;
     },
     refetchInterval: to ? false : 5000,
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+}
+
+export function useAttendanceAnalytics(
+  storeId: string | null,
+  date: string,
+  to: string,
+  enabled: boolean,
+) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["attendance", "analytics", user?.id, storeId ?? "all", date, to],
+    enabled: Boolean(user?.id) && enabled,
+    queryFn: async ({ signal }): Promise<AttendanceAnalyticsOverview> => {
+      const query = new URLSearchParams({ scope: "analytics", date, to });
+      if (storeId) query.set("store_id", storeId);
+      const response = await fetch(`/api/attendance?${query}`, {
+        signal,
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success)
+        throw new AttendanceError(result.error);
+      return result.data;
+    },
+    refetchInterval: 15000,
     refetchOnWindowFocus: true,
     retry: false,
   });

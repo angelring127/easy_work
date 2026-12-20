@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Loader2, RefreshCw } from "lucide-react";
+import { BarChart3, CalendarDays, Loader2, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { t, type Locale } from "@/lib/i18n";
@@ -83,12 +84,12 @@ export function AttendanceWorkspace({
       if (!response.ok || !result.success)
         throw new AttendanceError(result.error);
       await queryClient.invalidateQueries({
-        queryKey: ["attendance", storeId],
+        queryKey: ["attendance"],
       });
       setMessage({ text: a("saved", locale), error: false });
     } catch (error) {
       await queryClient.invalidateQueries({
-        queryKey: ["attendance", storeId],
+        queryKey: ["attendance"],
       });
       throw error;
     } finally {
@@ -200,6 +201,16 @@ export function AttendanceWorkspace({
           <p>{errorText(query.error, locale)}</p>
           <Button variant="outline" size="sm" onClick={() => query.refetch()}>
             {a("refresh", locale)}
+          </Button>
+        </div>
+      ) : null}
+      {overview && !query.isError && showManager ? (
+        <div className="flex justify-end">
+          <Button asChild variant="outline">
+            <Link href={`/${locale}/dashboard/analytics#attendance-analysis`}>
+              <BarChart3 className="mr-2 h-4 w-4" />
+              {a("crossStoreAnalytics", locale)}
+            </Link>
           </Button>
         </div>
       ) : null}

@@ -11,13 +11,14 @@ import { WorkHoursAnalyticsPanel } from "@/components/dashboard/work-hours-analy
 import { AttendanceAnalyticsPanel } from "@/components/attendance/attendance-analytics-panel";
 import { t, type Locale } from "@/lib/i18n";
 import { UserRole } from "@/types/auth";
+import { hasManagedAttendanceStore } from "@/lib/attendance/analytics";
 
 export default function AnalyticsPage() {
   const { locale } = useParams();
   const currentLocale = locale as Locale;
   const router = useRouter();
   const { user, signOut } = useAuth();
-  const { currentStore } = useStore();
+  const { currentStore, accessibleStores } = useStore();
   const { canViewAnalytics, isManager } = useAdminAccess();
 
   const handleLogout = async () => {
@@ -74,7 +75,7 @@ export default function AnalyticsPage() {
           hasAnalyticsAccess={canViewAnalytics || isManager}
           showHeader={false}
         />
-        {currentStore && user && (canViewAnalytics || isManager) ? <AttendanceAnalyticsPanel key={`${user.id}:${currentStore.id}`} storeId={currentStore.id} timezone={currentStore.timezone} locale={currentLocale} /> : null}
+        {currentStore && user && (canViewAnalytics || isManager || hasManagedAttendanceStore(accessibleStores, user.id)) ? <AttendanceAnalyticsPanel key={`${user.id}:${currentStore.id}`} timezone={currentStore.timezone} locale={currentLocale} /> : null}
       </main>
     </>
   );

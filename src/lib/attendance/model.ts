@@ -79,6 +79,33 @@ export interface AttendanceOverview {
   members: AttendanceMember[];
 }
 
+export interface AttendanceAnalyticsStore {
+  id: string;
+  name: string;
+  timezone: string;
+}
+
+export interface AttendanceAnalyticsRow extends Omit<
+  AttendanceRow,
+  "request" | "history"
+> {
+  identity_key: string;
+  account_linked: boolean;
+  request: boolean;
+}
+
+export interface AttendanceAnalyticsOverview {
+  date: string;
+  to: string;
+  now: string;
+  stores: AttendanceAnalyticsStore[];
+  rows: AttendanceAnalyticsRow[];
+}
+
+type AttendanceSummaryRow = Omit<AttendanceRow, "request" | "history"> & {
+  request: AttendanceRequest | boolean | null;
+};
+
 export interface AttendanceMutation extends Partial<AttendanceValues> {
   action: AttendanceAction;
   operationId: string;
@@ -117,7 +144,7 @@ export const recordedBreakSeconds = (row: AttendanceSnapshot) =>
     0,
   );
 
-export function plannedSeconds(row: AttendanceRow): number | null {
+export function plannedSeconds(row: AttendanceSummaryRow): number | null {
   if (!row.planned_start || !row.planned_end) return null;
   return Math.max(
     0,
@@ -147,7 +174,7 @@ export function liveBreakSeconds(
 }
 
 export function attendanceState(
-  row: AttendanceRow,
+  row: AttendanceSummaryRow,
   now: number,
 ): AttendanceState {
   if (!row.clock_in_at) {
@@ -179,7 +206,7 @@ export function attendanceState(
     : "normal";
 }
 
-export function needsReview(row: AttendanceRow, now: number): boolean {
+export function needsReview(row: AttendanceSummaryRow, now: number): boolean {
   const state = attendanceState(row, now);
   return (
     Boolean(row.request) ||
@@ -191,7 +218,7 @@ export function needsReview(row: AttendanceRow, now: number): boolean {
   );
 }
 
-export function summarizeAttendance(rows: AttendanceRow[], now: number) {
+export function summarizeAttendance(rows: AttendanceSummaryRow[], now: number) {
   return rows.reduce(
     (summary, row) => {
       const planned = plannedSeconds(row);
@@ -262,6 +289,8 @@ export function storeTimeCandidates(value: string, timezone: string): string[] {
     .map((instant) => new Date(instant).toISOString());
 }
 
-export function rowKey(row: AttendanceRow) {
+export function rowKey(
+  row: Pick<AttendanceRow, "id" | "assignment_id" | "member_id" | "work_date">,
+) {
   return row.id ?? row.assignment_id ?? `${row.member_id}:${row.work_date}`;
 }
