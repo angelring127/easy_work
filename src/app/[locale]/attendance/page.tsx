@@ -49,9 +49,9 @@ function AttendancePageContent() {
           <p className="text-sm text-muted-foreground">
             {t("common.loading", locale)}
           </p>
-        ) : currentStore ? (
+        ) : currentStore && user ? (
           <AttendanceWorkspace
-            key={currentStore.id}
+            key={`${user.id}:${currentStore.id}`}
             storeId={currentStore.id}
             timezone={currentStore.timezone}
             locale={locale}

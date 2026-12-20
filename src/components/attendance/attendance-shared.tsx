@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/auth-context";
 import { t, type Locale } from "@/lib/i18n";
 import {
   activeBreak,
@@ -41,9 +42,10 @@ export function useAttendance(
   to?: string,
   enabled = true,
 ) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["attendance", storeId, date ?? "today", to ?? "day"],
-    enabled: Boolean(storeId) && enabled,
+    queryKey: ["attendance", storeId, user?.id, date ?? "today", to ?? "day"],
+    enabled: Boolean(storeId && user?.id) && enabled,
     queryFn: async ({ signal }): Promise<AttendanceOverview> => {
       const query = new URLSearchParams({ store_id: storeId });
       if (date) query.set("date", date);

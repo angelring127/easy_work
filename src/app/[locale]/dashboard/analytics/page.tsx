@@ -74,7 +74,7 @@ export default function AnalyticsPage() {
           hasAnalyticsAccess={canViewAnalytics || isManager}
           showHeader={false}
         />
-        {currentStore && (canViewAnalytics || isManager) ? <AttendanceAnalyticsPanel key={currentStore.id} storeId={currentStore.id} timezone={currentStore.timezone} locale={currentLocale} /> : null}
+        {currentStore && user && (canViewAnalytics || isManager) ? <AttendanceAnalyticsPanel key={`${user.id}:${currentStore.id}`} storeId={currentStore.id} timezone={currentStore.timezone} locale={currentLocale} /> : null}
       </main>
     </>
   );
