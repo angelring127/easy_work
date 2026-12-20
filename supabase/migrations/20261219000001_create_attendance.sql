@@ -1,5 +1,7 @@
 -- Attendance is mutated only through authenticated, transactional RPCs.
-CREATE TABLE public.attendance_records (
+-- Each RPC increments the record version and appends a time-stamped event in
+-- the same transaction; the event history provides the record update times.
+CREATE TABLE IF NOT EXISTS public.attendance_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
   -- Snapshot identities survive assignment and member deletion.
@@ -22,15 +24,15 @@ CREATE TABLE public.attendance_records (
   CHECK (clock_out_at IS NULL OR break_seconds <= extract(epoch FROM clock_out_at - clock_in_at))
 );
 
-CREATE INDEX attendance_store_date_idx ON public.attendance_records(store_id, work_date);
-CREATE INDEX attendance_account_idx ON public.attendance_records(account_id, clock_in_at);
-CREATE INDEX attendance_member_idx ON public.attendance_records(member_id, clock_in_at);
-CREATE UNIQUE INDEX attendance_one_open_member ON public.attendance_records(member_id)
+CREATE INDEX IF NOT EXISTS attendance_store_date_idx ON public.attendance_records(store_id, work_date);
+CREATE INDEX IF NOT EXISTS attendance_account_idx ON public.attendance_records(account_id, clock_in_at);
+CREATE INDEX IF NOT EXISTS attendance_member_idx ON public.attendance_records(member_id, clock_in_at);
+CREATE UNIQUE INDEX IF NOT EXISTS attendance_one_open_member ON public.attendance_records(member_id)
   WHERE clock_in_at IS NOT NULL AND clock_out_at IS NULL;
-CREATE UNIQUE INDEX attendance_one_open_account ON public.attendance_records(account_id)
+CREATE UNIQUE INDEX IF NOT EXISTS attendance_one_open_account ON public.attendance_records(account_id)
   WHERE account_id IS NOT NULL AND clock_in_at IS NOT NULL AND clock_out_at IS NULL;
 
-CREATE TABLE public.attendance_breaks (
+CREATE TABLE IF NOT EXISTS public.attendance_breaks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   attendance_id uuid NOT NULL REFERENCES public.attendance_records(id) ON DELETE CASCADE,
   start_at timestamptz NOT NULL,
@@ -39,9 +41,9 @@ CREATE TABLE public.attendance_breaks (
   CHECK (end_at IS NULL OR end_at > start_at),
   CHECK (original_end_at IS NULL OR original_end_at > start_at)
 );
-CREATE UNIQUE INDEX attendance_one_open_break ON public.attendance_breaks(attendance_id) WHERE end_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS attendance_one_open_break ON public.attendance_breaks(attendance_id) WHERE end_at IS NULL;
 
-CREATE TABLE public.attendance_correction_requests (
+CREATE TABLE IF NOT EXISTS public.attendance_correction_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   attendance_id uuid NOT NULL REFERENCES public.attendance_records(id) ON DELETE CASCADE,
   requested_by uuid NOT NULL,
@@ -53,9 +55,9 @@ CREATE TABLE public.attendance_correction_requests (
   resolved_at timestamptz,
   resolution_reason text
 );
-CREATE UNIQUE INDEX attendance_one_pending_request ON public.attendance_correction_requests(attendance_id) WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS attendance_one_pending_request ON public.attendance_correction_requests(attendance_id) WHERE status = 'pending';
 
-CREATE TABLE public.attendance_events (
+CREATE TABLE IF NOT EXISTS public.attendance_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   attendance_id uuid NOT NULL REFERENCES public.attendance_records(id) ON DELETE CASCADE,
   operation_id uuid NOT NULL UNIQUE,
@@ -67,7 +69,7 @@ CREATE TABLE public.attendance_events (
   reason text,
   correction_request_id uuid REFERENCES public.attendance_correction_requests(id) ON DELETE SET NULL
 );
-CREATE INDEX attendance_events_record_idx ON public.attendance_events(attendance_id, recorded_at DESC);
+CREATE INDEX IF NOT EXISTS attendance_events_record_idx ON public.attendance_events(attendance_id, recorded_at DESC);
 
 ALTER TABLE public.attendance_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.attendance_breaks ENABLE ROW LEVEL SECURITY;
@@ -76,7 +78,7 @@ ALTER TABLE public.attendance_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.attendance_records, public.attendance_breaks, public.attendance_correction_requests, public.attendance_events FROM PUBLIC, anon, authenticated;
 
 -- Role checks are made against database-owned store roles, never auth metadata.
-CREATE FUNCTION public.attendance_access(p_store uuid)
+CREATE OR REPLACE FUNCTION public.attendance_access(p_store uuid)
 RETURNS TABLE (timezone text, is_manager boolean, member_id uuid)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -103,7 +105,7 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.attendance_access(uuid) FROM PUBLIC, anon, authenticated;
 
-CREATE FUNCTION public.attendance_member_name(p_member uuid)
+CREATE OR REPLACE FUNCTION public.attendance_member_name(p_member uuid)
 RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT coalesce(nullif(btrim(su.name), ''), nullif(btrim(u.raw_user_meta_data->>'name'), ''),
     nullif(btrim(u.raw_user_meta_data->>'invited_name'), ''), nullif(btrim(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1))
@@ -111,7 +113,7 @@ RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.attendance_member_name(uuid) FROM PUBLIC, anon, authenticated;
 
-CREATE FUNCTION public.attendance_snapshot(p_record uuid)
+CREATE OR REPLACE FUNCTION public.attendance_snapshot(p_record uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT (to_jsonb(r) - 'account_id') || jsonb_build_object(
     'breaks', coalesce((SELECT jsonb_agg(to_jsonb(b) ORDER BY b.start_at) FROM public.attendance_breaks b WHERE b.attendance_id = r.id), '[]'::jsonb)
@@ -119,7 +121,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.attendance_snapshot(uuid) FROM PUBLIC, anon, authenticated;
 
-CREATE FUNCTION public.attendance_row(p_record uuid, p_history boolean)
+CREATE OR REPLACE FUNCTION public.attendance_row(p_record uuid, p_history boolean)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT public.attendance_snapshot(p_record) || jsonb_build_object(
     'request', (SELECT to_jsonb(c) FROM public.attendance_correction_requests c WHERE c.attendance_id = p_record AND c.status = 'pending'),
@@ -130,7 +132,7 @@ $$;
 REVOKE ALL ON FUNCTION public.attendance_row(uuid, boolean) FROM PUBLIC, anon, authenticated;
 
 -- Unrecorded shifts and saved attendance snapshots share one read model.
-CREATE FUNCTION public.attendance_overview(p_store uuid, p_date date DEFAULT NULL, p_to date DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.attendance_overview(p_store uuid, p_date date DEFAULT NULL, p_to date DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_access record;
@@ -178,7 +180,7 @@ $$;
 REVOKE ALL ON FUNCTION public.attendance_overview(uuid, date, date) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.attendance_overview(uuid, date, date) TO authenticated;
 
-CREATE FUNCTION public.attendance_mutate(p_store uuid, p_payload jsonb)
+CREATE OR REPLACE FUNCTION public.attendance_mutate(p_store uuid, p_payload jsonb)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_access record;

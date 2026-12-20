@@ -1,6 +1,6 @@
 -- Aggregate only stores for which the caller currently has attendance management access.
 -- The existing per-store overview preserves planned snapshots and unrecorded shifts.
-CREATE FUNCTION public.attendance_analytics(p_from date, p_to date, p_store uuid DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.attendance_analytics(p_from date, p_to date, p_store uuid DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_user uuid := auth.uid();
