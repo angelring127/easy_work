@@ -6,6 +6,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import {
   Calendar,
   Clock,
@@ -143,6 +144,7 @@ interface WeekGridProps {
   onSelectWeek?: (date: Date) => void;
   isWeekNavigationLoading?: boolean;
   canManage?: boolean;
+  currentAuthUserId?: string;
   coverageDays?: DashboardDaySummary[];
   coverageLoadError?: boolean;
 }
@@ -166,6 +168,7 @@ export function WeekGrid({
   onSelectWeek,
   isWeekNavigationLoading = false,
   canManage = false,
+  currentAuthUserId,
   coverageDays = [],
   coverageLoadError = false,
 }: WeekGridProps) {
@@ -2182,24 +2185,23 @@ export function WeekGrid({
             {/* 기존 스케줄 정보 표시 */}
             {modalCell &&
               (() => {
-                const existingAssignment = filteredAssignments.find(
+                const existingAssignments = filteredAssignments.filter(
                   (a) =>
                     a.userId === modalCell.userId &&
                     a.date === modalCell.date &&
                     isCountedAssignment(a.status)
                 );
 
-                if (existingAssignment) {
+                if (existingAssignments.length) {
                   return (
                     <div className="p-3 bg-blue-50 border border-blue-200 rounded-md">
                       <div className="text-sm font-medium text-blue-800 mb-1">
                         {t("schedule.currentSchedule", locale)}
                       </div>
-                      <div className="text-sm text-blue-700">
-                        {existingAssignment.workItemName} -{" "}
-                        {formatTime(existingAssignment.startTime)} ~{" "}
-                        {formatTime(existingAssignment.endTime)}
-                      </div>
+                      {existingAssignments.map((assignment) => <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm text-blue-700">
+                        <span>{assignment.workItemName} - {formatTime(assignment.startTime)} ~ {formatTime(assignment.endTime)}</span>
+                        {canManage || (currentAuthUserId && users.find((member) => member.id === assignment.userId)?.authUserId === currentAuthUserId) ? <Link className="rounded-md border border-blue-200 bg-white px-2 py-2 text-xs font-medium text-blue-800 hover:bg-blue-100" href={`/${locale}/attendance?date=${assignment.date}&assignment=${assignment.id}${canManage ? "" : "&view=mine"}`}>{t("attendance.title", locale)}</Link> : null}
+                      </div>)}
                     </div>
                   );
                 }

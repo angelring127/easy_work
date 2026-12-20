@@ -471,6 +471,14 @@ export interface Database {
       };
     };
     Functions: {
+      attendance_overview: {
+        Args: { p_store: string; p_date?: string; p_to?: string };
+        Returns: Json;
+      };
+      attendance_mutate: {
+        Args: { p_store: string; p_payload: Json };
+        Returns: string;
+      };
       reset_demo_account: {
         Args: { p_owner_id: string };
         Returns: string;

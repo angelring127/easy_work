@@ -1,0 +1,78 @@
+"use client";
+
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, Clock3 } from "lucide-react";
+import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { ResponsiveHeader } from "@/components/layout/responsive-header";
+import { AttendanceWorkspace } from "@/components/attendance/attendance-workspace";
+import { a } from "@/components/attendance/attendance-shared";
+import { useAuth } from "@/contexts/auth-context";
+import { useStore } from "@/contexts/store-context";
+import { t, type Locale } from "@/lib/i18n";
+import type { UserRole } from "@/types/auth";
+
+function AttendancePageContent() {
+  const { locale } = useParams<{ locale: Locale }>();
+  const router = useRouter();
+  const params = useSearchParams();
+  const { user, signOut, loading } = useAuth();
+  const { currentStore, isLoading } = useStore();
+  return (
+    <>
+      <ResponsiveHeader
+        userEmail={user?.email}
+        currentStoreRole={user?.role as UserRole | undefined}
+        locale={locale}
+        onLogout={signOut}
+      />
+      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push(`/${locale}/dashboard`)}
+          className="px-0"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          {t("common.back", locale)}
+        </Button>
+        <header className="space-y-2">
+          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+            <Clock3 className="h-7 w-7 text-blue-600" />
+            {a("title", locale)}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {a("subtitle", locale)}
+          </p>
+        </header>
+        {loading || isLoading ? (
+          <p className="text-sm text-muted-foreground">
+            {t("common.loading", locale)}
+          </p>
+        ) : currentStore ? (
+          <AttendanceWorkspace
+            key={currentStore.id}
+            storeId={currentStore.id}
+            timezone={currentStore.timezone}
+            locale={locale}
+            initialMode={params.get("view") === "mine" ? "mine" : undefined}
+            initialAssignment={params.get("assignment") ?? undefined}
+            initialDate={params.get("date") ?? undefined}
+          />
+        ) : (
+          <p className="rounded-md border bg-card p-6 text-sm text-muted-foreground">
+            {a("selectStore", locale)}
+          </p>
+        )}
+      </main>
+    </>
+  );
+}
+
+export default function AttendancePage() {
+  return (
+    <Suspense>
+      <AttendancePageContent />
+    </Suspense>
+  );
+}

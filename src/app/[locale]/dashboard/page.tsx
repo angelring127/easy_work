@@ -29,6 +29,7 @@ import {
 import {
   BarChart3,
   Calendar,
+  Clock3,
   Loader2,
   MessageSquare,
   Settings,
@@ -149,6 +150,13 @@ export default function DashboardPage() {
         label: t("dashboard.schedule", currentLocale),
         icon: Calendar,
         onClick: () => router.push(`/${locale}/schedule`),
+      },
+      {
+        key: "attendance",
+        label: t("attendance.title", currentLocale),
+        icon: Clock3,
+        onClick: () => router.push(`/${locale}/attendance`),
+        disabled: !currentStore,
       },
       {
         key: "shiftRequests",

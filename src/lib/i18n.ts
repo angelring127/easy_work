@@ -1,4 +1,5 @@
 // 커스텀 다국어 시스템
+import { attendanceTranslation } from "@/lib/attendance/translations";
 
 // 지원하는 언어
 export const locales = ["en", "ko", "ja"] as const;
@@ -4692,7 +4693,7 @@ export function t(
 ): string {
   const translationData = translations[locale];
   let translation =
-    translationData?.[key as keyof typeof translationData] || key;
+    translationData?.[key as keyof typeof translationData] || attendanceTranslation(key, locale) || key;
 
   // 매개변수 치환
   if (params) {

@@ -678,6 +678,7 @@ export default function SchedulePage() {
                 onSelectWeek={setCurrentWeek}
                 isWeekNavigationLoading={loading}
                 canManage={canManage}
+                currentAuthUserId={user?.id}
                 coverageDays={canManage ? coverageDays : []}
                 coverageLoadError={canManage && coverageLoadError}
               />

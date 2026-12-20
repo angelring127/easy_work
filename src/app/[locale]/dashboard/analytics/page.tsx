@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useStore } from "@/contexts/store-context";
 import { useAdminAccess } from "@/hooks/use-permissions";
 import { WorkHoursAnalyticsPanel } from "@/components/dashboard/work-hours-analytics-panel";
+import { AttendanceAnalyticsPanel } from "@/components/attendance/attendance-analytics-panel";
 import { t, type Locale } from "@/lib/i18n";
 import { UserRole } from "@/types/auth";
 
@@ -73,6 +74,7 @@ export default function AnalyticsPage() {
           hasAnalyticsAccess={canViewAnalytics || isManager}
           showHeader={false}
         />
+        {currentStore && (canViewAnalytics || isManager) ? <AttendanceAnalyticsPanel key={currentStore.id} storeId={currentStore.id} timezone={currentStore.timezone} locale={currentLocale} /> : null}
       </main>
     </>
   );
