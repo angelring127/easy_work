@@ -6,7 +6,6 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { AuthProvider } from "@/contexts/auth-context";
 import { StoreProvider } from "@/contexts/store-context";
 import { Toaster } from "@/components/ui/toaster";
-import { AttendanceBar } from "@/components/layout/attendance-bar";
 
 // React Query 클라이언트 생성
 const queryClient = new QueryClient({
@@ -29,7 +28,6 @@ export default function Providers({ children }: ProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StoreProvider>
-          <AttendanceBar />
           {children}
           <Toaster />
           <ReactQueryDevtools initialIsOpen={false} />

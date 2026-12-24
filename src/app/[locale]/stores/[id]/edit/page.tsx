@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { usePermissions } from "@/hooks/use-permissions";
 import { StoreForm } from "@/features/stores/components/store-form";
 import { Button } from "@/components/ui/button";
+import { AttendanceButton } from "@/components/layout/attendance-button";
 import { ArrowLeft } from "lucide-react";
 import { t, type Locale } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
@@ -176,7 +177,7 @@ export default function EditStorePage() {
       {/* 헤더 */}
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-6">
             <div className="flex items-center space-x-4">
               <Button
                 variant="ghost"
@@ -202,6 +203,7 @@ export default function EditStorePage() {
                 </p>
               </div>
             </div>
+            <AttendanceButton locale={currentLocale} />
           </div>
         </div>
       </div>

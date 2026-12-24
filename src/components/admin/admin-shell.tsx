@@ -14,6 +14,7 @@ import {
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { AttendanceButton } from "@/components/layout/attendance-button";
 import { useAuth } from "@/contexts/auth-context";
 import { canReadAdminConsole } from "@/lib/auth/platform-admin";
 import {
@@ -164,9 +165,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-2">
-                <AdminPill tone="slate" className="text-[11px] uppercase tracking-[0.2em]">
-                  {t("admin.console.surfaceLabel", currentLocale)}
-                </AdminPill>
+                <div className="flex flex-wrap items-center gap-3">
+                  <AdminPill tone="slate" className="text-[11px] uppercase tracking-[0.2em]">
+                    {t("admin.console.surfaceLabel", currentLocale)}
+                  </AdminPill>
+                  <AttendanceButton
+                    locale={currentLocale}
+                    className="border-white/15 bg-slate-950/60 text-slate-100 hover:bg-slate-900"
+                  />
+                </div>
                 <div>
                   <p className="text-sm text-slate-400">
                     {t("admin.console.kicker", currentLocale)}

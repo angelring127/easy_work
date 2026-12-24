@@ -5,6 +5,7 @@ import { StoreSwitcher } from "@/components/ui/store-switcher";
 import { RoleBadge } from "@/components/auth/role-badge";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
+import { AttendanceButton } from "./attendance-button";
 import { LogOut, User } from "lucide-react";
 import { UserRole } from "@/types/auth";
 
@@ -23,30 +24,31 @@ export function ResponsiveHeader({
 }: ResponsiveHeaderProps) {
   return (
     <header className="bg-white shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-4 md:py-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 py-3 md:py-5">
           {/* Logo + Mobile Nav */}
-          <div className="flex items-center space-x-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileNav
               userEmail={userEmail}
               currentStoreRole={currentStoreRole}
               locale={locale}
               onLogout={onLogout}
             />
-            <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+            <h1 className="shrink-0 text-lg font-bold text-gray-900 md:text-2xl">
               Workeasy
             </h1>
+            <AttendanceButton locale={locale} />
           </div>
 
           {/* Desktop Navigation (hidden on mobile) */}
-          <div className="hidden items-center space-x-4 lg:flex">
+          <div className="hidden shrink-0 items-center gap-3 xl:flex">
             <LanguageSwitcher />
             <StoreSwitcher />
             {userEmail && (
               <>
                 <div className="flex items-center space-x-2">
                   <User className="h-4 w-4" />
-                  <span className="text-sm">{userEmail}</span>
+                  <span className="max-w-40 truncate text-sm" title={userEmail}>{userEmail}</span>
                 </div>
                 {currentStoreRole && <RoleBadge role={currentStoreRole} />}
               </>
