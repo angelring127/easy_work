@@ -25,7 +25,8 @@ function AttendancePageContent() {
     if (nextMode === "mine") query.set("view", "mine");
     else query.delete("view");
     const path = `/${locale}/attendance`;
-    router.replace(query.size ? `${path}?${query}` : path, { scroll: false });
+    const search = query.toString();
+    router.replace(search ? `${path}?${search}` : path, { scroll: false });
   }
 
   return (

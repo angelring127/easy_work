@@ -88,8 +88,8 @@ export function AttendanceButton({ locale, className }: { locale: string; classN
       </span>
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 leading-tight tabular-nums">
         <span className="whitespace-nowrap font-medium">{a("mine", locale)}</span>
-        {work && <span className="whitespace-nowrap">{work}</span>}
-        {rest && <span className="whitespace-nowrap">{rest}</span>}
+        {work && <span className="max-w-full">{work}</span>}
+        {rest && <span className="max-w-full">{rest}</span>}
       </span>
     </Link>
   );
