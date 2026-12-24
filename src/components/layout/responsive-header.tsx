@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { StoreSwitcher } from "@/components/ui/store-switcher";
 import { RoleBadge } from "@/components/auth/role-badge";
@@ -35,7 +36,12 @@ export function ResponsiveHeader({
               onLogout={onLogout}
             />
             <h1 className="shrink-0 text-lg font-bold text-gray-900 md:text-2xl">
-              Workeasy
+              <Link
+                href={`/${locale}/dashboard`}
+                className="rounded-sm transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                Workeasy
+              </Link>
             </h1>
             <AttendanceButton locale={locale} />
           </div>
