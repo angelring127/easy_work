@@ -71,27 +71,32 @@ function rpcError(error: { code: string; message: string }) {
 }
 
 export async function GET(request: NextRequest) {
-  const analytics = request.nextUrl.searchParams.get("scope") === "analytics";
-  const parsed = (analytics ? analyticsQuerySchema : querySchema).safeParse({
-    storeId: request.nextUrl.searchParams.get("store_id") ?? undefined,
-    date: request.nextUrl.searchParams.get("date") ?? undefined,
-    to: request.nextUrl.searchParams.get("to") ?? undefined,
-  });
-  if (!parsed.success) return fail("invalid_input", 400);
+  const params = request.nextUrl.searchParams;
+  const scope = params.get("scope");
+  const analytics = scope === "analytics";
+  const parsed = scope === "current"
+    ? null
+    : (analytics ? analyticsQuerySchema : querySchema).safeParse({
+        storeId: params.get("store_id") ?? undefined,
+        date: params.get("date") ?? undefined,
+        to: params.get("to") ?? undefined,
+      });
+  if (parsed && !parsed.success) return fail("invalid_input", 400);
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return fail("unauthorized", 401);
-  const { data, error } = analytics
-    ? await supabase.rpc("attendance_analytics", {
+  const { data, error } = await (parsed === null
+    ? supabase.rpc("attendance_current")
+    : analytics ? supabase.rpc("attendance_analytics", {
         p_from: parsed.data.date,
         p_to: parsed.data.to,
         p_store: parsed.data.storeId,
       })
-    : await supabase.rpc("attendance_overview", {
+    : supabase.rpc("attendance_overview", {
         p_store: parsed.data.storeId,
         p_date: parsed.data.date,
         p_to: parsed.data.to,
-      });
+      }));
   if (error) return rpcError(error);
   return NextResponse.json(
     { success: true, data },

@@ -25,8 +25,18 @@ export default function HomePage() {
   const { locale } = useParams();
   const router = useRouter();
   const { toast } = useToast();
-  const { setProcessingInvite } = useAuth();
+  const { user, loading, isProcessingInvite, setProcessingInvite } = useAuth();
   const currentLocale = (locale as Locale) || defaultLocale;
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    if (
+      user && !loading && !isProcessingInvite &&
+      !hash.has("access_token") && !hash.has("error")
+    ) {
+      router.replace(`/${currentLocale}/dashboard`);
+    }
+  }, [currentLocale, isProcessingInvite, loading, router, user]);
 
   useEffect(() => {
     // 초대 토큰 및 오류 처리

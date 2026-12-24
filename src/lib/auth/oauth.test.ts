@@ -55,6 +55,13 @@ test("resolveOAuthNextPath localizes relative paths and rejects unsafe redirects
   assert.equal(resolveOAuthNextPath("en", "/invites/setup-password?token=abc"), "/en/invites/setup-password?token=abc");
 });
 
+test("login returns to the dashboard from localized landing page links", () => {
+  assert.equal(resolveOAuthNextPath("ko", "/"), "/ko/dashboard");
+  assert.equal(resolveOAuthNextPath("ko", "/ko"), "/ko/dashboard");
+  assert.equal(resolveOAuthNextPath("ja", "/ja/?ref=home"), "/ja/dashboard");
+  assert.equal(resolveOAuthNextPath("en", "/en/attendance?view=mine"), "/en/attendance?view=mine");
+});
+
 test("isNewGoogleOAuthUser only accepts newly created unassigned Google users", () => {
   const now = Date.parse("2026-08-16T12:00:30.000Z");
   assert.equal(isNewGoogleOAuthUser(createAuthUser(), now), true);

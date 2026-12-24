@@ -471,6 +471,10 @@ export interface Database {
       };
     };
     Functions: {
+      attendance_current: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
       attendance_overview: {
         Args: { p_store: string; p_date?: string; p_to?: string };
         Returns: Json;

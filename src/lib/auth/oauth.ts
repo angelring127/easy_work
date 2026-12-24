@@ -79,16 +79,18 @@ export function resolveOAuthNextPath(
 
     const localeSegment = requestedUrl.pathname.split("/")[1];
     if (localeSegment && isValidLocale(localeSegment)) {
-      if (localeSegment !== locale) {
+      if (
+        localeSegment !== locale ||
+        requestedUrl.pathname.replace(/\/$/, "") === `/${locale}`
+      ) {
         return fallback;
       }
 
       return `${requestedUrl.pathname}${requestedUrl.search}${requestedUrl.hash}`;
     }
 
-    const pathname =
-      requestedUrl.pathname === "/" ? "/dashboard" : requestedUrl.pathname;
-    return `/${locale}${pathname}${requestedUrl.search}${requestedUrl.hash}`;
+    if (requestedUrl.pathname === "/") return fallback;
+    return `/${locale}${requestedUrl.pathname}${requestedUrl.search}${requestedUrl.hash}`;
   } catch {
     return fallback;
   }

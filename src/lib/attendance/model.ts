@@ -28,6 +28,12 @@ export interface AttendanceSnapshot {
   breaks: AttendanceBreak[];
 }
 
+export interface CurrentAttendance {
+  store_id: string;
+  worked_seconds: number;
+  break_elapsed_seconds: number | null;
+}
+
 export interface AttendanceEvent {
   id: string;
   kind: AttendanceAction;
