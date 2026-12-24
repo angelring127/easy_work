@@ -62,12 +62,12 @@ export function AttendanceButton({ locale, className }: { locale: string; classN
   if (query.isError) status = "statusUnavailable";
   else if (query.isPending) status = "statusLoading";
   else if (shift) status = resting ? "onBreak" : "working";
-  const label = [a("title", locale), a(status, locale), activeStore?.name, work, rest]
+  const label = [a("mine", locale), a(status, locale), activeStore?.name, work, rest]
     .filter(Boolean).join(" · ");
 
   return (
     <Link
-      href={`/${locale}/attendance`}
+      href={`/${locale}/attendance?view=mine`}
       aria-label={label}
       title={activeStore?.name}
       className={cn(
@@ -86,12 +86,10 @@ export function AttendanceButton({ locale, className }: { locale: string; classN
           <span className={cn("absolute -right-0.5 -top-0.5 size-2 rounded-full", resting ? "bg-amber-500" : "bg-emerald-500")} />
         )}
       </span>
-      <span className="flex min-w-0 flex-col gap-y-0.5 leading-tight tabular-nums sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
-        <span className={cn("font-medium", shift && "hidden sm:inline")}>
-          {shift ? a(status, locale) : a("shortcut", locale)}
-        </span>
-        {work && <span>{work}</span>}
-        {rest && <span>{rest}</span>}
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 leading-tight tabular-nums">
+        <span className="whitespace-nowrap font-medium">{a("mine", locale)}</span>
+        {work && <span className="whitespace-nowrap">{work}</span>}
+        {rest && <span className="whitespace-nowrap">{rest}</span>}
       </span>
     </Link>
   );

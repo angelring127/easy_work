@@ -22,20 +22,21 @@ export function AttendanceWorkspace({
   storeId,
   locale,
   timezone,
-  initialMode,
+  mode,
+  onModeChange,
   initialAssignment,
   initialDate,
 }: {
   storeId: string;
   locale: Locale;
   timezone: string;
-  initialMode?: "mine";
+  mode: "manager" | "mine";
+  onModeChange: (mode: "manager" | "mine") => void;
   initialAssignment?: string;
   initialDate?: string;
 }) {
   const queryClient = useQueryClient();
   const [date, setDate] = useState<string | undefined>(initialDate);
-  const [mode, setMode] = useState<"manager" | "mine" | undefined>(initialMode);
   const [dialog, setDialog] = useState<{
     row: AttendanceRow;
     mode: "adjust" | "request";
@@ -151,7 +152,7 @@ export function AttendanceWorkspace({
                 size="sm"
                 variant={showManager ? "secondary" : "ghost"}
                 aria-pressed={showManager}
-                onClick={() => setMode("manager")}
+                onClick={() => onModeChange("manager")}
               >
                 {a("manager", locale)}
               </Button>
@@ -160,7 +161,7 @@ export function AttendanceWorkspace({
                 size="sm"
                 variant={!showManager ? "secondary" : "ghost"}
                 aria-pressed={!showManager}
-                onClick={() => setMode("mine")}
+                onClick={() => onModeChange("mine")}
               >
                 {a("mine", locale)}
               </Button>

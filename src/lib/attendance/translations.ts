@@ -1,6 +1,5 @@
 const messages: Record<string, [string, string, string]> = {
   title: ["출퇴근 관리", "Attendance", "勤怠管理"],
-  shortcut: ["출퇴근", "Attendance", "勤怠"],
   subtitle: [
     "예정 시프트와 출퇴근·휴식 기록을 비교합니다.",
     "Compare scheduled shifts with work and break records.",

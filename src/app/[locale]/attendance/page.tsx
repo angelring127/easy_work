@@ -18,6 +18,16 @@ function AttendancePageContent() {
   const params = useSearchParams();
   const { user, signOut, loading } = useAuth();
   const { currentStore, isLoading } = useStore();
+  const mode = params.get("view") === "mine" ? "mine" : "manager";
+
+  function changeMode(nextMode: "mine" | "manager") {
+    const query = new URLSearchParams(params.toString());
+    if (nextMode === "mine") query.set("view", "mine");
+    else query.delete("view");
+    const path = `/${locale}/attendance`;
+    router.replace(query.size ? `${path}?${query}` : path, { scroll: false });
+  }
+
   return (
     <>
       <ResponsiveHeader
@@ -55,7 +65,8 @@ function AttendancePageContent() {
             storeId={currentStore.id}
             timezone={currentStore.timezone}
             locale={locale}
-            initialMode={params.get("view") === "mine" ? "mine" : undefined}
+            mode={mode}
+            onModeChange={changeMode}
             initialAssignment={params.get("assignment") ?? undefined}
             initialDate={params.get("date") ?? undefined}
           />
