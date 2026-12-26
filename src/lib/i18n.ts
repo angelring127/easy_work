@@ -244,6 +244,10 @@ const translations = {
     "auth.signup.successDescription": "회원가입이 완료되었습니다",
     "auth.signup.error": "회원가입 실패",
     "auth.signup.errorDescription": "회원가입에 실패했습니다",
+    "auth.signup.validation.emailRequired": "이메일을 입력하세요",
+    "auth.signup.validation.passwordLetter": "비밀번호는 최소 1개의 영문자를 포함해야 합니다",
+    "auth.signup.validation.passwordDigit": "비밀번호는 최소 1개의 숫자를 포함해야 합니다",
+    "auth.signup.validation.confirmPasswordRequired": "비밀번호 확인을 입력하세요",
     "auth.signup.validation.invalidData": "입력 데이터가 유효하지 않습니다",
     "auth.signup.validation.invalidEmail": "유효한 이메일 주소를 입력하세요",
     "auth.signup.validation.passwordMinLength":
@@ -1733,6 +1737,10 @@ const translations = {
     "auth.signup.successDescription": "Account created successfully",
     "auth.signup.error": "Sign up failed",
     "auth.signup.errorDescription": "Failed to create account",
+    "auth.signup.validation.emailRequired": "Enter your email address",
+    "auth.signup.validation.passwordLetter": "Include at least one English letter",
+    "auth.signup.validation.passwordDigit": "Include at least one number",
+    "auth.signup.validation.confirmPasswordRequired": "Confirm your password",
     "auth.signup.validation.invalidData": "Invalid input data",
     "auth.signup.validation.invalidEmail": "Please enter a valid email address",
     "auth.signup.validation.passwordMinLength":
@@ -3278,11 +3286,15 @@ const translations = {
     "auth.signup.successDescription": "アカウントが正常に作成されました",
     "auth.signup.error": "サインアップ失敗",
     "auth.signup.errorDescription": "アカウントの作成に失敗しました",
+    "auth.signup.validation.emailRequired": "メールアドレスを入力してください",
+    "auth.signup.validation.passwordLetter": "パスワードに英字を1文字以上含めてください",
+    "auth.signup.validation.passwordDigit": "パスワードに数字を1文字以上含めてください",
+    "auth.signup.validation.confirmPasswordRequired": "確認用のパスワードを入力してください",
     "auth.signup.validation.invalidData": "入力データが無効です",
     "auth.signup.validation.invalidEmail":
       "有効なメールアドレスを入力してください",
     "auth.signup.validation.passwordMinLength":
-      "パスワードは最低8文字以上である必要があります",
+      "パスワードは8文字以上で入力してください",
     "auth.signup.validation.passwordMismatch": "パスワードが一致しません",
     "auth.signup.error.general": "サインアップ中にエラーが発生しました",
     "auth.signup.error.alreadyRegistered":

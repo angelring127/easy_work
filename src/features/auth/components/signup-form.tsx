@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 import {
-  signUpSchema,
+  createSignUpSchema,
   type SignUpFormData,
   type AuthApiResponse,
 } from "@/lib/validations/auth";
@@ -71,7 +71,7 @@ export function SignUpForm({ onSuccess, onError }: SignUpFormProps) {
   const locale = (params?.locale as Locale) || defaultLocale;
 
   const form = useForm<SignUpFormData>({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(createSignUpSchema(locale)),
     defaultValues: {
       email: "",
       password: "",
@@ -107,7 +107,7 @@ export function SignUpForm({ onSuccess, onError }: SignUpFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <GoogleAuthButton
           intent="signup"
           locale={locale}
