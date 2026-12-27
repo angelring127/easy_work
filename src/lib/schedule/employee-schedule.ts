@@ -49,3 +49,19 @@ export function employeeScheduleDate(value: string, locale: Locale, options: Int
 export function employeeShiftTime(start: string, end: string) {
   return `${start.slice(0, 5)}–${end.slice(0, 5)}`;
 }
+
+export function shiftInputTime(time: string) {
+  const minutes = time.slice(0, 5);
+  return minutes === "24:00" ? "00:00" : minutes;
+}
+
+export function editedShiftTimes(
+  original: { startTime: string; endTime: string },
+  start: string,
+  end: string,
+): { start_time?: string; end_time?: string } {
+  return {
+    ...(start !== shiftInputTime(original.startTime) ? { start_time: start } : {}),
+    ...(end !== shiftInputTime(original.endTime) ? { end_time: end } : {}),
+  };
+}

@@ -49,7 +49,12 @@ FOR EACH ROW
 WHEN (
   OLD.status = 'CONFIRMED' AND NEW.status = 'CONFIRMED'
   AND OLD.store_id = NEW.store_id
-  AND (OLD.start_time, OLD.end_time) IS DISTINCT FROM (NEW.start_time, NEW.end_time)
+  AND (
+    OLD.start_time IS DISTINCT FROM NEW.start_time OR
+    (OLD.end_time - time '00:00' + CASE WHEN OLD.end_time <= OLD.start_time THEN interval '1 day' ELSE interval '0' END)
+    IS DISTINCT FROM
+    (NEW.end_time - time '00:00' + CASE WHEN NEW.end_time <= NEW.start_time THEN interval '1 day' ELSE interval '0' END)
+  )
 )
 EXECUTE FUNCTION public.record_employee_schedule_change();
 

@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { editedShiftTimes, shiftInputTime } from "@/lib/schedule/employee-schedule";
 import { RoleBadge } from "@/components/auth/role-badge";
 import { AssignmentSheet } from "@/components/schedule/assignment-sheet";
 import { WeekSelectionCalendar } from "@/components/schedule/week-selection-calendar";
@@ -209,7 +210,7 @@ export function WeekGrid({
 
   async function saveEmployeeShift(
     assignmentId: string,
-    changes: { status: "CONFIRMED" } | { start_time: string; end_time: string },
+    changes: { status: "CONFIRMED" } | { start_time?: string; end_time?: string },
   ) {
     setIsModalLoading(true);
     setModalError(null);
@@ -2245,19 +2246,17 @@ export function WeekGrid({
                               <form className="mt-2 space-y-2" onSubmit={(event) => {
                                 event.preventDefault();
                                 const times = new FormData(event.currentTarget);
-                                void saveEmployeeShift(assignment.id, {
-                                  start_time: String(times.get("start")),
-                                  end_time: String(times.get("end")),
-                                });
+                                const edited = editedShiftTimes(assignment, String(times.get("start")), String(times.get("end")));
+                                if (edited.start_time || edited.end_time) void saveEmployeeShift(assignment.id, edited);
                               }}>
                                 <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                                   <label className="min-w-0 space-y-1">
                                     <span>{t("mySchedule.startTime", locale)}</span>
-                                    <Input type="time" name="start" defaultValue={assignment.startTime.slice(0, 5)} disabled={isModalLoading} required />
+                                    <Input type="time" name="start" defaultValue={shiftInputTime(assignment.startTime)} disabled={isModalLoading} required />
                                   </label>
                                   <label className="min-w-0 space-y-1">
                                     <span>{t("mySchedule.endTime", locale)}</span>
-                                    <Input type="time" name="end" defaultValue={assignment.endTime.slice(0, 5)} disabled={isModalLoading} required />
+                                    <Input type="time" name="end" defaultValue={shiftInputTime(assignment.endTime)} disabled={isModalLoading} required />
                                   </label>
                                 </div>
                                 <Button type="submit" size="sm" disabled={isModalLoading}>{t("mySchedule.saveTimes", locale)}</Button>

@@ -55,7 +55,8 @@ BEGIN
     ('e3000000-0000-4000-8000-000000000002', store_b, member_b, 'd3000000-0000-4000-8000-000000000002', workday, '16:00', '21:00', 'CONFIRMED', owner),
     ('e3000000-0000-4000-8000-000000000003', store_c, member_c, 'd3000000-0000-4000-8000-000000000003', workday, '22:00', '23:00', 'CONFIRMED', owner),
     ('e3000000-0000-4000-8000-000000000004', store_b, member_other, 'd3000000-0000-4000-8000-000000000002', workday, '15:00', '16:00', 'CONFIRMED', owner),
-    ('e3000000-0000-4000-8000-000000000005', store_b, member_b, 'd3000000-0000-4000-8000-000000000002', current_date + 8, '10:00', '14:00', 'CONFIRMED', owner);
+    ('e3000000-0000-4000-8000-000000000005', store_b, member_b, 'd3000000-0000-4000-8000-000000000002', current_date + 8, '10:00', '14:00', 'CONFIRMED', owner),
+    ('e3000000-0000-4000-8000-000000000006', store_b, member_b, 'd3000000-0000-4000-8000-000000000002', current_date + 9, '20:00', '24:00', 'CONFIRMED', owner);
 
   INSERT INTO public.attendance_records (id, store_id, member_id, account_id, work_date, clock_in_at, clock_out_at, break_seconds) VALUES
     ('f3000000-0000-4000-8000-000000000001', store_a, member_a, account, workday, now() - interval '6 hours', now() - interval '2 hours', 1800),
@@ -73,6 +74,7 @@ UPDATE public.schedule_assignments SET status = 'CONFIRMED' WHERE id = 'e3000000
 UPDATE public.schedule_assignments SET start_time = '17:00', end_time = '22:00' WHERE id = 'e3000000-0000-4000-8000-000000000002';
 UPDATE public.schedule_assignments SET start_time = '17:00', end_time = '22:00' WHERE id = 'e3000000-0000-4000-8000-000000000002';
 UPDATE public.schedule_assignments SET start_time = '17:30', end_time = '22:30' WHERE id = 'e3000000-0000-4000-8000-000000000002';
+UPDATE public.schedule_assignments SET end_time = '00:00' WHERE id = 'e3000000-0000-4000-8000-000000000006';
 
 DO $$
 DECLARE
@@ -92,7 +94,7 @@ BEGIN
   ASSERT (result->>'planned_seconds')::integer = 28800;
   ASSERT (result->>'actual_seconds')::integer = 18000, 'Deduct completed and active breaks across stores';
   ASSERT result->'next_shift'->>'store_name' = 'Kitsilano';
-  ASSERT jsonb_array_length(result->'changes') = 2, 'No draft, first confirmation or repeated update alert';
+  ASSERT jsonb_array_length(result->'changes') = 2, 'No draft, first confirmation, repeated update or equivalent midnight alert';
   ASSERT result->'changes'->0->>'previous_start' = '17:00:00';
   ASSERT result->'changes'->0->>'new_start' = '17:30:00';
   ASSERT result->'changes'->0->>'new_end' = '22:30:00';
