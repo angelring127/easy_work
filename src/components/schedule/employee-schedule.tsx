@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ScheduleChangeTimes } from "@/components/schedule/schedule-change-times";
 import { useAuth } from "@/contexts/auth-context";
 import { t, type Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,6 @@ function ChangeAlert({ change, locale }: {
     },
   });
   const date = employeeScheduleDate(change.work_date, locale, { month: "long", day: "numeric", weekday: "short" });
-  const before = employeeShiftTime(change.previous_start, change.previous_end);
   const after = employeeShiftTime(change.new_start, change.new_end);
   const target = `/${locale}/my-schedule?date=${change.work_date}&shift=${change.assignment_id}`;
   return (
@@ -83,16 +83,7 @@ function ChangeAlert({ change, locale }: {
           <DialogTitle>{t("mySchedule.change", locale)}</DialogTitle>
           <DialogDescription className="break-words">{change.store_name} · {date}</DialogDescription>
         </DialogHeader>
-        <dl className="grid grid-cols-2 gap-2 tabular-nums">
-          <div className="min-w-0 rounded-lg bg-muted p-3">
-            <dt className="text-xs text-muted-foreground">{t("mySchedule.before", locale)}</dt>
-            <dd className="mt-1 break-words text-sm font-bold sm:text-lg">{before}</dd>
-          </div>
-          <div className="min-w-0 rounded-lg bg-blue-50 p-3 text-blue-900">
-            <dt className="text-xs">{t("mySchedule.after", locale)}</dt>
-            <dd className="mt-1 break-words text-sm font-bold sm:text-lg">{after}</dd>
-          </div>
-        </dl>
+        <ScheduleChangeTimes change={change} locale={locale} />
         {read.isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-red-800">
             {t("mySchedule.readError", locale)}

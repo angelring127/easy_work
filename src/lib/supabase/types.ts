@@ -10,6 +10,30 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      schedule_push_subscriptions: {
+        Row: {
+          id: string; account_id: string; session_id: string; endpoint: string;
+          p256dh: string; auth_secret: string; locale: string;
+        };
+        Insert: {
+          id?: string; account_id: string; session_id: string; endpoint: string;
+          p256dh: string; auth_secret: string; locale: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["schedule_push_subscriptions"]["Insert"]>;
+        Relationships: [];
+      };
+      schedule_push_deliveries: {
+        Row: {
+          id: string; change_id: string; subscription_id: string; created_at: string;
+          available_at: string; attempts: number; claim_token: string | null;
+        };
+        Insert: {
+          id?: string; change_id: string; subscription_id: string; created_at?: string;
+          available_at?: string; attempts?: number; claim_token?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["schedule_push_deliveries"]["Insert"]>;
+        Relationships: [];
+      };
       stores: {
         Row: {
           id: string;
@@ -471,6 +495,25 @@ export interface Database {
       };
     };
     Functions: {
+      register_schedule_push: {
+        Args: {
+          p_account: string; p_session: string; p_previous: string | null;
+          p_endpoint: string; p_p256dh: string; p_auth: string; p_locale: string;
+        };
+        Returns: string | null;
+      };
+      claim_schedule_push: {
+        Args: Record<string, never>;
+        Returns: {
+          id: string; claim_token: string; attempts: number; change_id: string;
+          subscription_id: string; session_id: string; endpoint: string;
+          p256dh: string; auth_secret: string; locale: string;
+        }[];
+      };
+      employee_schedule_change_detail: {
+        Args: { p_id: string };
+        Returns: Json;
+      };
       employee_schedule_overview: {
         Args: { p_date: string };
         Returns: Json;

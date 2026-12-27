@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Workeasy",
+  "short_name": "Workeasy",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/workeasy-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/workeasy-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

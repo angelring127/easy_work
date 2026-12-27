@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ResponsiveHeader } from "@/components/layout/responsive-header";
 import { EmployeeNavigation } from "@/components/schedule/employee-navigation";
+import { SchedulePushSettings } from "@/components/schedule/schedule-push-settings";
 import { EmployeeScheduleWeek } from "@/components/schedule/employee-schedule";
 import { employeeWeek } from "@/lib/schedule/employee-schedule";
 import { t, type Locale } from "@/lib/i18n";
@@ -27,6 +28,7 @@ function EmployeeSchedulePageContent() {
           <p className="mt-1 text-sm text-muted-foreground">{t("mySchedule.allStores", locale)}</p>
         </div>
         {loading && <p role="status" className="text-sm text-muted-foreground">{t("common.loading", locale)}</p>}
+        {user && <SchedulePushSettings locale={locale} />}
         {user && (
           <EmployeeScheduleWeek
             locale={locale}

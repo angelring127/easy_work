@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Workeasy" },
+  icons: { apple: "/workeasy-192.png" },
   title: "Workeasy - Smart Schedule Management",
   description:
     "소규모 카페와 음식점을 위한 스마트 교대 근무표 자동 생성 및 팀 커뮤니케이션 솔루션",
