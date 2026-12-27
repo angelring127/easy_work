@@ -75,9 +75,23 @@ BEGIN
 END;
 $$;
 
+INSERT INTO public.stores (id, owner_id, name, timezone, status, is_active)
+VALUES ('b7000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000001',
+  'Malformed existing store', 'Invalid/Workeasy', 'ACTIVE', true);
+INSERT INTO public.user_store_roles (store_id, user_id, role, status, temporary_end_date)
+VALUES ('b7000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000003',
+  'PART_TIMER', 'ACTIVE', current_date + 1);
+INSERT INTO public.employee_schedule_changes (
+  account_id, store_id, assignment_id, work_date, previous_start, previous_end, new_start, new_end
+)
+VALUES ('a7000000-0000-4000-8000-000000000003', 'b7000000-0000-4000-8000-000000000002',
+  gen_random_uuid(), current_date, '16:00', '21:00', '17:00', '22:00');
+
 SET LOCAL ROLE service_role;
 DO $$
 BEGIN
+  ASSERT public.accept_schedule_push_request('962e12d9-db93-4470-8752-3b427bbf699a');
+  ASSERT NOT public.accept_schedule_push_request('962e12d9-db93-4470-8752-3b427bbf699a'), 'Replay rejected';
   ASSERT (SELECT count(*) FROM public.claim_schedule_push() WHERE attempts = 1 AND claim_token IS NOT NULL) = 2;
   ASSERT (SELECT count(*) FROM public.claim_schedule_push()) = 0, 'An active claim cannot be claimed again';
 END;

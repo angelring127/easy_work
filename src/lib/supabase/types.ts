@@ -502,6 +502,10 @@ export interface Database {
         };
         Returns: string | null;
       };
+      accept_schedule_push_request: {
+        Args: { p_nonce: string };
+        Returns: boolean;
+      };
       claim_schedule_push: {
         Args: Record<string, never>;
         Returns: {

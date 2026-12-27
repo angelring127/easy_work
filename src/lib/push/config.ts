@@ -1,5 +1,4 @@
 import "server-only";
-import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
 const vapidSchema = z.object({
@@ -15,15 +14,13 @@ export function pushConfiguration() {
     subject: process.env.SCHEDULE_PUSH_SUBJECT,
   });
   const secret = process.env.SCHEDULE_PUSH_CRON_SECRET;
-  return vapid.success && secret && secret.length >= 32 && process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? { vapid: vapid.data, secret }
+  const origin = process.env.SCHEDULE_PUSH_APP_ORIGIN;
+  const url = origin ? URL.parse(origin) : null;
+  const validOrigin = url && url.origin === origin && (url.protocol === "https:"
+    || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)));
+  return vapid.success && secret && secret.length >= 32 && validOrigin && process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? { vapid: vapid.data, secret, origin: url.origin, host: url.host }
     : null;
-}
-
-export function authorizedPushRunner(header: string | null, secret: string) {
-  const received = Buffer.from(header ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
 export function isPushEndpoint(endpoint: string) {

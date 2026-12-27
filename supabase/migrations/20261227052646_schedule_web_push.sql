@@ -94,15 +94,17 @@ BEGIN
         AND store.is_active AND store.status = 'ACTIVE'
       JOIN public.store_users member ON member.store_id = store.id
         AND member.user_id = change.account_id AND member.is_active AND NOT member.is_guest
-      WHERE subscription.id = d.subscription_id AND (
-        store.owner_id = member.user_id OR EXISTS (
-          SELECT 1 FROM public.user_store_roles role
-          WHERE role.store_id = store.id AND role.user_id = member.user_id
-            AND role.status = 'ACTIVE' AND role.deleted_at IS NULL
-            AND (role.temporary_start_date IS NULL OR role.temporary_start_date <= (now() AT TIME ZONE store.timezone)::date)
-            AND (role.temporary_end_date IS NULL OR role.temporary_end_date >= (now() AT TIME ZONE store.timezone)::date)
-        )
-      )
+      WHERE subscription.id = d.subscription_id AND CASE
+        WHEN store.timezone IN (SELECT name FROM pg_catalog.pg_timezone_names) THEN
+          store.owner_id = member.user_id OR EXISTS (
+            SELECT 1 FROM public.user_store_roles role
+            WHERE role.store_id = store.id AND role.user_id = member.user_id
+              AND role.status = 'ACTIVE' AND role.deleted_at IS NULL
+              AND (role.temporary_start_date IS NULL OR role.temporary_start_date <= (now() AT TIME ZONE store.timezone)::date)
+              AND (role.temporary_end_date IS NULL OR role.temporary_end_date >= (now() AT TIME ZONE store.timezone)::date)
+          )
+        ELSE false
+      END
     )
   );
 
@@ -111,7 +113,7 @@ BEGIN
     SELECT delivery.id FROM public.schedule_push_deliveries delivery
     WHERE delivery.available_at <= now()
     ORDER BY delivery.available_at, delivery.id
-    LIMIT 30
+    LIMIT 10
     FOR UPDATE OF delivery SKIP LOCKED
   ), claimed AS (
     UPDATE public.schedule_push_deliveries delivery
@@ -130,6 +132,27 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.claim_schedule_push() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_schedule_push() TO service_role;
+
+-- pg_net queues request headers, so they contain only a short-lived HMAC and nonce.
+CREATE TABLE public.schedule_push_requests (
+  nonce uuid PRIMARY KEY,
+  received_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX schedule_push_requests_received_idx ON public.schedule_push_requests (received_at);
+ALTER TABLE public.schedule_push_requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.schedule_push_requests FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON public.schedule_push_requests TO service_role;
+
+CREATE FUNCTION public.accept_schedule_push_request(p_nonce uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  DELETE FROM public.schedule_push_requests WHERE received_at < now() - interval '5 minutes';
+  INSERT INTO public.schedule_push_requests (nonce) VALUES (p_nonce) ON CONFLICT DO NOTHING;
+  RETURN FOUND;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.accept_schedule_push_request(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.accept_schedule_push_request(uuid) TO service_role;
 
 CREATE FUNCTION public.employee_schedule_change_detail(p_id uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$

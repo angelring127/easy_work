@@ -47,7 +47,8 @@ export async function GET(request: NextRequest) {
   if (!auth) return failure("unauthorized", 401);
   const config = pushConfiguration();
   const device = deviceId(request);
-  if (!config || !device) return reply({ publicKey: config?.vapid.publicKey ?? null, enabled: false });
+  if (!config || config.host !== request.headers.get("host")) return reply({ publicKey: null, enabled: false });
+  if (!device) return reply({ publicKey: config.vapid.publicKey, enabled: false });
   const db = await createPureClient();
   const { data, error } = await db.from("schedule_push_subscriptions").select("id")
     .eq("id", device).eq("account_id", auth.account).eq("session_id", auth.session).maybeSingle();
@@ -59,7 +60,9 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return failure("unauthorized", 403);
   const auth = await identity();
   if (!auth) return failure("unauthorized", 401);
-  if (!pushConfiguration()) return failure("unavailable", 503);
+  const config = pushConfiguration();
+  if (!config) return failure("unavailable", 503);
+  if (request.headers.get("origin") !== config.origin) return failure("unauthorized", 403);
 
   const input = subscriptionSchema.safeParse(await request.json().catch(() => null));
   if (!input.success) return failure("error", 400);

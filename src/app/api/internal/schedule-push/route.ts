@@ -1,7 +1,9 @@
 import { sendNotification, WebPushError } from "web-push";
 import { NextResponse } from "next/server";
-import { defaultLocale, isValidLocale, t } from "@/lib/i18n";
-import { authorizedPushRunner, isPushEndpoint, pushConfiguration } from "@/lib/push/config";
+import { defaultLocale, isValidLocale } from "@/lib/i18n";
+import { isPushEndpoint, pushConfiguration } from "@/lib/push/config";
+import { schedulePushPayload } from "@/lib/push/payload";
+import { schedulePushNonce } from "@/lib/push/signature";
 import { createPureClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 
@@ -12,17 +14,19 @@ type Claim = Database["public"]["Functions"]["claim_schedule_push"]["Returns"][n
 
 export async function POST(request: Request) {
   const config = pushConfiguration();
-  if (!config || !authorizedPushRunner(request.headers.get("authorization"), config.secret)) {
+  const nonce = config && schedulePushNonce(request.headers, config.secret);
+  if (!config || !nonce) {
     return NextResponse.json({ error: "schedulePush.unauthorized" }, { status: 401 });
   }
 
-  const vapidDetails = config.vapid;
+  const { origin, vapid: vapidDetails } = config;
   const db = await createPureClient();
-  const { data, error } = await db.rpc("claim_schedule_push");
-  if (error) {
-    console.error("Schedule push claim failed", error.code);
+  const accepted = await db.rpc("accept_schedule_push_request", { p_nonce: nonce });
+  if (accepted.error) {
+    console.error("Schedule push request validation failed", accepted.error.code);
     return NextResponse.json({ error: "schedulePush.error" }, { status: 503 });
   }
+  if (!accepted.data) return NextResponse.json({ error: "schedulePush.unauthorized" }, { status: 401 });
 
   async function deliver(job: Claim) {
     const scoped = () => db.from("schedule_push_deliveries")
@@ -36,12 +40,10 @@ export async function POST(request: Request) {
       await sendNotification({
         endpoint: job.endpoint,
         keys: { p256dh: job.p256dh, auth: job.auth_secret },
-      }, JSON.stringify({
-        id: job.change_id,
-        locale,
-        title: t("schedulePush.title", locale),
-        body: t("schedulePush.body", locale),
-      }), { vapidDetails, TTL: 24 * 60 * 60, urgency: "high", timeout: 5000 });
+      }, JSON.stringify(schedulePushPayload(origin, job.change_id, locale)), {
+        vapidDetails, TTL: 24 * 60 * 60, urgency: "high", timeout: 5000,
+        topic: job.change_id.replaceAll("-", ""),
+      });
     } catch (cause) {
       if (cause instanceof WebPushError && [404, 410].includes(cause.statusCode)) {
         const { error } = await db.from("schedule_push_subscriptions").delete()
@@ -63,10 +65,18 @@ export async function POST(request: Request) {
     return !error;
   }
 
-  const pending = data ?? [];
+  let processed = 0;
   let handled = 0;
-  for (let i = 0; i < pending.length; i += 10) {
-    handled += (await Promise.all(pending.slice(i, i + 10).map(deliver))).filter(Boolean).length;
+  // Each call claims only the next batch so a waiting device's eligibility is checked later.
+  for (let batch = 0; batch < 3; batch++) {
+    const { data, error } = await db.rpc("claim_schedule_push");
+    if (error) {
+      console.error("Schedule push claim failed", error.code);
+      return NextResponse.json({ error: "schedulePush.error" }, { status: 503 });
+    }
+    if (!data?.length) break;
+    processed += data.length;
+    handled += (await Promise.all(data.map(deliver))).filter(Boolean).length;
   }
-  return NextResponse.json({ processed: pending.length, handled });
+  return NextResponse.json({ processed, handled });
 }

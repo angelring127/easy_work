@@ -3,6 +3,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
 DO $$
 BEGIN
@@ -23,12 +24,21 @@ SELECT cron.schedule('workeasy-schedule-push', '* * * * *', $job$
     url := origin.decrypted_secret || '/api/internal/schedule-push',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || runner.decrypted_secret
+      'X-Workeasy-Push-Time', request.ts::text,
+      'X-Workeasy-Push-Nonce', request.nonce::text,
+      'X-Workeasy-Push-Signature', encode(extensions.hmac(
+        'workeasy-schedule-push.v1:' || request.ts::text || ':' || request.nonce::text,
+        runner.decrypted_secret,
+        'sha256'
+      ), 'hex')
     ),
     timeout_milliseconds := 45000
   )
   FROM vault.decrypted_secrets origin
   CROSS JOIN vault.decrypted_secrets runner
+  CROSS JOIN (
+    SELECT floor(extract(epoch FROM clock_timestamp()))::bigint AS ts, gen_random_uuid() AS nonce
+  ) AS request
   WHERE origin.name = 'schedule_push_app_origin'
     AND runner.name = 'schedule_push_cron_secret'
     AND EXISTS (

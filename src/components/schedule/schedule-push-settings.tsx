@@ -7,6 +7,11 @@ import { t, type Locale } from "@/lib/i18n";
 
 const settingsUrl = "/api/schedule/push";
 
+interface ReadyPush {
+  registration: ServiceWorkerRegistration;
+  subscription: PushSubscription | null;
+}
+
 function applicationKey(value: string) {
   const padded = value.padEnd(Math.ceil(value.length / 4) * 4, "=").replace(/-/g, "+").replace(/_/g, "/");
   return Uint8Array.from(window.atob(padded), (char) => char.charCodeAt(0));
@@ -22,6 +27,7 @@ function needsHomeScreen() {
 export function SchedulePushSettings({ locale }: { locale: Locale }) {
   const [key, setKey] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(false);
+  const [ready, setReady] = useState<ReadyPush | null>(null);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -43,9 +49,19 @@ export function SchedulePushSettings({ locale }: { locale: Locale }) {
           return;
         }
         await navigator.serviceWorker.register("/schedule-push-worker.js", { updateViaCache: "none" });
-        const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        if (subscription?.options.applicationServerKey) {
+          const existing = new Uint8Array(subscription.options.applicationServerKey);
+          const serverKey = applicationKey(settings.publicKey);
+          if (existing.length !== serverKey.length || existing.some((byte, index) => byte !== serverKey[index])) {
+            await subscription.unsubscribe();
+            subscription = null;
+          }
+        }
         if (controller.signal.aborted) return;
-        setEnabled(settings.enabled && Boolean(subscription) && Notification.permission === "granted");
+        setReady({ registration, subscription });
+        setEnabled(settings.enabled && Boolean(subscription));
         if (Notification.permission === "denied") setNotice("denied");
       } catch {
         if (!controller.signal.aborted) setNotice("error");
@@ -56,36 +72,26 @@ export function SchedulePushSettings({ locale }: { locale: Locale }) {
   }, []);
 
   async function toggle() {
-    if (!key) return;
+    if (!key || !ready) return;
     setPending(true);
     setNotice(null);
+    const { registration } = ready;
+    let subscription = ready.subscription;
     try {
-      // Ask immediately so Safari can associate the prompt with this tap.
-      if (!enabled && await Notification.requestPermission() !== "granted") {
-        setNotice(Notification.permission === "denied" ? "denied" : "permissionRequired");
-        return;
-      }
-
-      await navigator.serviceWorker.register("/schedule-push-worker.js", { updateViaCache: "none" });
-      const { pushManager } = await navigator.serviceWorker.ready;
-      let subscription = await pushManager.getSubscription();
       if (enabled) {
         const response = await fetch(settingsUrl, { method: "DELETE" });
         if (!response.ok) throw new Error("Unable to remove push subscription");
         setEnabled(false);
         await subscription?.unsubscribe();
+        setReady({ registration, subscription: null });
         return;
       }
 
-      const serverKey = applicationKey(key);
-      if (subscription?.options.applicationServerKey) {
-        const existing = new Uint8Array(subscription.options.applicationServerKey);
-        if (existing.length !== serverKey.length || existing.some((byte, index) => byte !== serverKey[index])) {
-          await subscription.unsubscribe();
-          subscription = null;
-        }
-      }
-      subscription ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey });
+      // Start Safari's subscription and permission prompt in the click's activation.
+      subscription ??= await registration.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: applicationKey(key),
+      });
+      setReady({ registration, subscription });
       const response = await fetch(settingsUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,14 +100,15 @@ export function SchedulePushSettings({ locale }: { locale: Locale }) {
       if (!response.ok) throw new Error("Unable to save push subscription");
       setEnabled(true);
     } catch {
-      setNotice("error");
+      const denied = !enabled && Notification.permission === "denied";
+      setNotice(denied ? "denied" : "error");
     } finally {
       setPending(false);
     }
   }
 
   if (!key) return null;
-  const canToggle = notice !== "install" && notice !== "unsupported" && notice !== "denied";
+  const canToggle = ready && (enabled || notice !== "denied");
   return (
     <section className="rounded-xl border bg-card p-3" aria-label={t("schedulePush.settings", locale)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
