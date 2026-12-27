@@ -471,6 +471,14 @@ export interface Database {
       };
     };
     Functions: {
+      employee_schedule_overview: {
+        Args: { p_date: string };
+        Returns: Json;
+      };
+      employee_schedule_mark_read: {
+        Args: { p_id: string };
+        Returns: boolean;
+      };
       attendance_current: {
         Args: Record<string, never>;
         Returns: Json;

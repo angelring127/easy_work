@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveHeader } from "@/components/layout/responsive-header";
 import { AttendanceWorkspace } from "@/components/attendance/attendance-workspace";
+import { EmployeeNavigation } from "@/components/schedule/employee-navigation";
 import { a } from "@/components/attendance/attendance-shared";
 import { useAuth } from "@/contexts/auth-context";
 import { useStore } from "@/contexts/store-context";
@@ -37,7 +38,7 @@ function AttendancePageContent() {
         locale={locale}
         onLogout={signOut}
       />
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-6">
         <Button
           variant="ghost"
           size="sm"
@@ -77,6 +78,7 @@ function AttendancePageContent() {
           </p>
         )}
       </main>
+      {user && mode === "mine" && <EmployeeNavigation locale={locale} current="attendance" />}
     </>
   );
 }

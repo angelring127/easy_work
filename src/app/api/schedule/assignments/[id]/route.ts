@@ -52,7 +52,7 @@ export async function PATCH(
     // 기존 배정 조회 (고유 제약 조건 확인을 위해 모든 필드 조회)
     const { data: existingAssignment, error: fetchError } = await supabase
       .from("schedule_assignments")
-      .select("store_id, user_id, date, start_time, end_time")
+      .select("store_id, user_id, date, start_time, end_time, updated_at")
       .eq("id", id)
       .single();
 
@@ -60,6 +60,23 @@ export async function PATCH(
       return NextResponse.json(
         { success: false, error: "Assignment not found" },
         { status: 404 }
+      );
+    }
+
+    // Authorize before resolving or normalizing a legacy assignment identity.
+    const { data: userRole, error: roleError } = await supabase
+      .from("user_store_roles")
+      .select("role")
+      .eq("store_id", existingAssignment.store_id)
+      .eq("user_id", user.user.id)
+      .eq("status", "ACTIVE")
+      .is("deleted_at", null)
+      .single();
+
+    if (roleError || !userRole || !["MASTER", "SUB", "SUB_MANAGER"].includes(userRole.role)) {
+      return NextResponse.json(
+        { success: false, error: "Insufficient permissions" },
+        { status: 403 }
       );
     }
 
@@ -137,28 +154,7 @@ export async function PATCH(
       }
     }
 
-    // existingAssignment.user_id가 store_users.id가 아닌 경우 변환
-    let finalUserId = existingAssignment.user_id;
-    if (existingStoreUser) {
-      if (existingStoreUser.id !== existingAssignment.user_id) {
-        // store_users.id로 업데이트
-        const { error: updateError } = await supabase
-          .from("schedule_assignments")
-          .update({ user_id: existingStoreUser.id })
-          .eq("id", id);
-
-        if (updateError) {
-          console.error("스케줄 배정 user_id 업데이트 오류:", updateError);
-        } else {
-          // 메모리상의 existingAssignment도 업데이트
-          finalUserId = existingStoreUser.id;
-          existingAssignment.user_id = existingStoreUser.id;
-        }
-      } else {
-        // 이미 store_users.id인 경우
-        finalUserId = existingStoreUser.id;
-      }
-    } else {
+    if (!existingStoreUser) {
       // existingStoreUser를 찾지 못한 경우 (데이터 불일치)
       console.error("기존 스케줄의 user_id에 해당하는 store_users 레코드를 찾을 수 없음:", {
         assignmentId: id,
@@ -171,21 +167,7 @@ export async function PATCH(
       );
     }
 
-    // 권한 확인: 매장 관리자만 수정 가능
-    const { data: userRole, error: roleError } = await supabase
-      .from("user_store_roles")
-      .select("role")
-      .eq("store_id", existingAssignment.store_id)
-      .eq("user_id", user.user.id)
-      .eq("status", "ACTIVE")
-      .single();
-
-    if (roleError || !userRole || !["MASTER", "SUB", "SUB_MANAGER"].includes(userRole.role)) {
-      return NextResponse.json(
-        { success: false, error: "Insufficient permissions" },
-        { status: 403 }
-      );
-    }
+    const finalUserId = existingStoreUser.id;
 
     // 사용자 변경 시 user_id가 store_users.id인지 확인 (Guest 사용자 포함)
     // user_id가 제공되지 않았거나 변경되지 않은 경우, 기존 user_id 사용
@@ -372,14 +354,21 @@ export async function PATCH(
       .from("schedule_assignments")
       .update(updateData)
       .eq("id", id)
+      .eq("updated_at", existingAssignment.updated_at)
       .select()
-      .single();
+      .maybeSingle();
 
     if (updateError) {
       console.error("스케줄 배정 수정 오류:", updateError);
       return NextResponse.json(
         { success: false, error: updateError.message },
         { status: 500 }
+      );
+    }
+    if (!updatedAssignment) {
+      return NextResponse.json(
+        { success: false, error: "mySchedule.stale" },
+        { status: 409 }
       );
     }
 

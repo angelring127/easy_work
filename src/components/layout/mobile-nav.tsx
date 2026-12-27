@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, LogOut } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Menu, LogOut } from "lucide-react";
+import { t, type Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -44,6 +46,14 @@ export function MobileNav({
         </SheetHeader>
 
         <div className="mt-6 flex flex-col space-y-4">
+          {userEmail && (
+            <Button asChild variant="outline" className="justify-start">
+              <Link href={`/${locale}/my-schedule`} onClick={() => setOpen(false)}>
+                <CalendarDays className="size-4" aria-hidden="true" />
+                {t("mySchedule.title", locale as Locale)}
+              </Link>
+            </Button>
+          )}
           {/* Store Switcher */}
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">

@@ -10,6 +10,8 @@ import { MasterOnly } from "@/components/auth/permission-guard";
 import { UserRole } from "@/types/auth";
 import { ResponsiveHeader } from "@/components/layout/responsive-header";
 import { OperationsDashboard } from "@/components/dashboard/operations-dashboard";
+import { EmployeeScheduleHome } from "@/components/schedule/employee-schedule";
+import { EmployeeNavigation } from "@/components/schedule/employee-navigation";
 import {
   Card,
   CardContent,
@@ -300,7 +302,7 @@ export default function DashboardPage() {
         onLogout={handleSignOut}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-6">
         <div className="mb-8">
           <h2 className="mb-2 min-w-0 text-2xl font-bold text-gray-900 [overflow-wrap:anywhere]">
             {t("dashboard.welcome", currentLocale, { name: user.email })}
@@ -425,6 +427,7 @@ export default function DashboardPage() {
           </aside>
 
           <section className="min-w-0">
+            <EmployeeScheduleHome locale={currentLocale} />
             <OperationsDashboard
               locale={currentLocale}
               storeId={currentStore?.id}
@@ -482,6 +485,7 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
+      <EmployeeNavigation locale={currentLocale} current="dashboard" />
 
       <Dialog open={showNoStoreModal} onOpenChange={setShowNoStoreModal}>
         <DialogContent>

@@ -24,6 +24,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RoleBadge } from "@/components/auth/role-badge";
 import { AssignmentSheet } from "@/components/schedule/assignment-sheet";
 import { WeekSelectionCalendar } from "@/components/schedule/week-selection-calendar";
@@ -205,6 +206,32 @@ export function WeekGrid({
   >(new Set());
   const [modalError, setModalError] = useState<string | null>(null);
   const [showTransferMode, setShowTransferMode] = useState(false);
+
+  async function saveEmployeeShift(
+    assignmentId: string,
+    changes: { status: "CONFIRMED" } | { start_time: string; end_time: string },
+  ) {
+    setIsModalLoading(true);
+    setModalError(null);
+    try {
+      const response = await fetch(`/api/schedule/assignments/${assignmentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      if (!response.ok) {
+        setModalError(t(response.status === 409 ? "mySchedule.conflict" : "mySchedule.editError", locale));
+        return;
+      }
+      onScheduleChange?.();
+      setIsModalOpen(false);
+    } catch {
+      setModalError(t("mySchedule.editError", locale));
+    } finally {
+      setIsModalLoading(false);
+    }
+  }
+
   const [selectedTransferUserId, setSelectedTransferUserId] =
     useState<string>("");
   const [showWarningDialog, setShowWarningDialog] = useState(false);
@@ -2198,10 +2225,47 @@ export function WeekGrid({
                       <div className="text-sm font-medium text-blue-800 mb-1">
                         {t("schedule.currentSchedule", locale)}
                       </div>
-                      {existingAssignments.map((assignment) => <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm text-blue-700">
-                        <span>{assignment.workItemName} - {formatTime(assignment.startTime)} ~ {formatTime(assignment.endTime)}</span>
-                        {canManage || (currentAuthUserId && users.find((member) => member.id === assignment.userId)?.authUserId === currentAuthUserId) ? <Link className="rounded-md border border-blue-200 bg-white px-2 py-2 text-xs font-medium text-blue-800 hover:bg-blue-100" href={`/${locale}/attendance?date=${assignment.date}&assignment=${assignment.id}${canManage ? "" : "&view=mine"}`}>{t("attendance.title", locale)}</Link> : null}
-                      </div>)}
+                      {existingAssignments.map((assignment) => (
+                        <div key={assignment.id} className="space-y-2 py-1 text-sm text-blue-700">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span>{assignment.workItemName} · {formatTime(assignment.startTime)}–{formatTime(assignment.endTime)}</span>
+                            {canManage || (currentAuthUserId && users.find((member) => member.id === assignment.userId)?.authUserId === currentAuthUserId) ? (
+                              <Link className="rounded-md border border-blue-200 bg-white px-2 py-2 text-xs font-medium text-blue-800 hover:bg-blue-100" href={`/${locale}/attendance?date=${assignment.date}&assignment=${assignment.id}${canManage ? "" : "&view=mine"}`}>
+                                {t("attendance.title", locale)}
+                              </Link>
+                            ) : null}
+                          </div>
+                          {canManage && (assignment.status === "ASSIGNED" ? (
+                            <Button type="button" size="sm" variant="outline" disabled={isModalLoading} onClick={() => saveEmployeeShift(assignment.id, { status: "CONFIRMED" })}>
+                              {t("mySchedule.confirmShift", locale)}
+                            </Button>
+                          ) : (
+                            <details>
+                              <summary className="cursor-pointer py-1 font-semibold">{t("mySchedule.editTimes", locale)}</summary>
+                              <form className="mt-2 space-y-2" onSubmit={(event) => {
+                                event.preventDefault();
+                                const times = new FormData(event.currentTarget);
+                                void saveEmployeeShift(assignment.id, {
+                                  start_time: String(times.get("start")),
+                                  end_time: String(times.get("end")),
+                                });
+                              }}>
+                                <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+                                  <label className="min-w-0 space-y-1">
+                                    <span>{t("mySchedule.startTime", locale)}</span>
+                                    <Input type="time" name="start" defaultValue={assignment.startTime.slice(0, 5)} disabled={isModalLoading} required />
+                                  </label>
+                                  <label className="min-w-0 space-y-1">
+                                    <span>{t("mySchedule.endTime", locale)}</span>
+                                    <Input type="time" name="end" defaultValue={assignment.endTime.slice(0, 5)} disabled={isModalLoading} required />
+                                  </label>
+                                </div>
+                                <Button type="submit" size="sm" disabled={isModalLoading}>{t("mySchedule.saveTimes", locale)}</Button>
+                              </form>
+                            </details>
+                          ))}
+                        </div>
+                      ))}
                     </div>
                   );
                 }
